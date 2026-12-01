@@ -32,14 +32,14 @@ const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
   { to: '/tableau', label: 'Tableau', icon: 'board' },
   { to: '/sprints', label: 'Sprints', icon: 'sprint', more: true },
   { to: '/feuille-de-route', label: 'Feuille de route', icon: 'route', more: true },
-  { to: '/revues', label: 'Revues', icon: 'pr' },
+  { to: '/revues', label: 'Revues', icon: 'pr', more: true },
   { to: '/chat', label: 'Chat', icon: 'chat' },
   { to: '/documents', label: 'Documents', icon: 'doc', more: true },
   { to: '/equipe', label: 'Équipe', icon: 'group', more: true },
 ]
 
 /** Barre du bas sur téléphone, dans l'ordre de la maquette. */
-const TABS = ['/', '/tableau', '/chat', '/revues'].map((to) => NAV.find((n) => n.to === to)!)
+const TABS = ['/', '/tableau', '/chat'].map((to) => NAV.find((n) => n.to === to)!)
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
@@ -320,8 +320,18 @@ export function Layout() {
       <CallLayer />
 
       <nav className="tabbar" aria-label="Navigation" data-tour="nav">
-        {TABS.map((n) => (
+        {TABS.slice(0, 2).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <Icon name={n.icon} size={22} />
+            {n.label}
+          </NavLink>
+        ))}
+        <button className="tab-search" onClick={openSearch}>
+          <Icon name="search" size={22} />
+          Chercher
+        </button>
+        {TABS.slice(2).map((n) => (
+          <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? 'active' : '')}>
             <Icon name={n.icon} size={22} />
             {n.label}
           </NavLink>

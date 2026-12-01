@@ -173,6 +173,8 @@ export interface Backend {
   addComment(taskId: string, body: string): Promise<TaskComment>
 
   listMessages(channelId: string): Promise<Message[]>
+  /** Recherche dans les messages du projet ouvert, du plus récent au plus ancien. */
+  searchMessages(q: string, limit?: number): Promise<Message[]>
   /** Envoie un message, avec ses pièces jointes éventuelles (25 Mo max chacune). */
   sendMessage(channelId: string, body: string, files?: File[]): Promise<Message>
   /** Adresses temporaires des pièces jointes, par emplacement. */
