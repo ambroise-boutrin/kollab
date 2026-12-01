@@ -25,8 +25,11 @@ export default function GitHubDone() {
         setTimeout(() => window.close(), 900)
         return
       }
+      // Google (ou autre compte) : la session revenue dans l'adresse suffit. GitHub : on attend que le jeton
+      // soit vraiment rangé sur le serveur, sinon on le dit au lieu d'afficher « C'est relié » à tort.
+      const github = (params.get('p') ?? 'github') === 'github'
       for (let i = 0; i < 20 && alive; i++) {
-        if ((await backend.syncGitHub().catch(() => false)) || (signedIn && i >= 4)) {
+        if ((await backend.syncGitHub().catch(() => false)) || (!github && signedIn && i >= 4)) {
           setState('ok')
           // Un popup se ferme seul ; un onglet du navigateur (appli d'ordi) reste avec le message.
           setTimeout(() => window.close(), 900)
