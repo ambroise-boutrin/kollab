@@ -24,7 +24,7 @@ import { PresenceDot, PresenceFlyout } from './Presence'
 import { StatusSheet, untilLabel } from './StatusSheet'
 import { ChatBubble, Dock, DockToggle } from './Dock'
 import { OfflineBar } from './OfflineBar'
-import { BillingProvider, openPlans } from './Plans'
+import { BillingProvider, nudge, openPlans, useBilling } from './Plans'
 import { usePlatformAdmin } from '../pages/Admin'
 
 const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
@@ -239,6 +239,18 @@ function ProfileMenu({ compact = false }: { compact?: boolean }) {
   )
 }
 
+/** Groupe Gratuit déjà plein : le rappel « membres » remplace la fenêtre d'invitation. */
+function InviteOrNudge({ onClose }: { onClose: () => void }) {
+  const billing = useBilling()
+  const full = !!billing && billing.plan === 'free' && billing.members >= billing.memberLimit
+  useEffect(() => {
+    if (!full) return
+    nudge('members')
+    onClose()
+  }, [full, onClose])
+  return full ? null : <InviteDialog onClose={onClose} />
+}
+
 export function Layout() {
   const { workspace, user, backend } = useStore()
   usePushOpen()
@@ -371,7 +383,7 @@ export function Layout() {
       </nav>
 
       {creating && <NewProjectDialog mode={creating} onClose={() => setCreating(null)} />}
-      {inviting && workspace && <InviteDialog onClose={() => setInviting(false)} />}
+      {inviting && workspace && <InviteOrNudge onClose={() => setInviting(false)} />}
       {account && <PhoneAccount onClose={() => setAccount(false)} />}
       {!DEMO_SESSION && <AppTour />}
       <DesktopMenu onNewProject={openNew} />

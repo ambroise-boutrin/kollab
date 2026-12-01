@@ -4,7 +4,7 @@ import { Avatar, AvatarGroup } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { CallButtons } from '../components/Call'
 import { DiscordLinkDialog, DiscordMark } from '../components/DiscordLinkDialog'
-import { openPlans, usePlanAllows } from '../components/Plans'
+import { nudge, usePlanAllows } from '../components/Plans'
 import { initials } from '../components/Avatar'
 import { Popover } from '../components/Popover'
 import { PromptDialog } from '../components/PromptDialog'
@@ -453,7 +453,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
                 <DiscordMark size={18} /> # {linkOf(channel.id)!.discordChannelName}
               </button>
             ) : isAdmin && (
-              <button className="btn discord small" onClick={() => (discordOk ? setDiscordOpen(true) : openPlans())}>Relier à Discord</button>
+              <button className="btn discord small" onClick={() => (discordOk ? setDiscordOpen(true) : nudge('discord'))}>Relier à Discord</button>
             ))}
             {channel && <CallButtons targets={null} channelId={channel.id} label={`# ${channel.name}`} />}
             <AvatarGroup members={members.filter((m) => online.includes(m.id))} size={26} max={5} online={online} />
@@ -575,7 +575,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
             </div>
             <button className="btn soft chan-new" onClick={() => { setPickChan(false); setChannelDialog({ mode: 'new' }) }}><Icon name="plus" size={16} /> Nouveau salon</button>
             {channel && (isAdmin || discord.guild) && (
-              <button className="btn discord chan-discord" onClick={() => { setPickChan(false); if (discordOk) setDiscordOpen(true); else openPlans() }}>
+              <button className="btn discord chan-discord" onClick={() => { setPickChan(false); if (discordOk) setDiscordOpen(true); else nudge('discord') }}>
                 {linkOf(channel.id) ? `Discord : # ${linkOf(channel.id)!.discordChannelName}` : 'Relier à Discord'}
               </button>
             )}

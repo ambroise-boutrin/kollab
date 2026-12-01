@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { Modal, usePhone } from '../components/Modal'
+import { nudge, useBilling } from '../components/Plans'
 import { PdfView } from '../components/PdfView'
 import { useToast } from '../components/Toast'
 import { useStore, useWorkspace } from '../lib/store'
@@ -79,6 +80,7 @@ export function Documents() {
   const toast = useToast()
   const me = ws.members.find((m) => m.id === user?.id) ?? (backend.mode === 'demo' ? ws.members[0] : undefined)
   const canWrite = me?.role !== 'guest'
+  const billing = useBilling()
   const [filter, setFilter] = useState<'all' | Kind>('all')
   const [type, setType] = useState<'all' | 'files' | NoteKind>('all')
   const [creating, setCreating] = useState(false)
@@ -175,6 +177,12 @@ export function Documents() {
   async function upload(files: FileList | File[]) {
     if (!canWrite) return
     const list = [...files]
+    // Offre Gratuit : plus de place, on le dit au lieu d'envoyer.
+    const room = billing?.storageLimit != null && billing.storageUsed != null ? billing.storageLimit - billing.storageUsed : Infinity
+    if (billing?.plan === 'free' && list.reduce((a, f) => a + f.size, 0) > room) {
+      nudge('storage')
+      return
+    }
     for (const f of list) {
       if (f.size > MAX) {
         toast(`${f.name} dépasse 25 Mo`)
@@ -192,6 +200,7 @@ export function Documents() {
     }
     await reload()
     if (list.length) toast(list.length > 1 ? `${list.length} fichiers ajoutés` : 'Fichier ajouté')
+    if (list.length) nudge('storage', true)
   }
 
   async function togglePin(n: Note) {
