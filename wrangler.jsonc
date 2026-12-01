@@ -1,0 +1,14 @@
+// Hébergement sur Cloudflare (Workers, ressources statiques).
+// Cloudflare doit d'abord lancer `npm run build`, puis publier le dossier dist :
+// servir la racine du dépôt donne une page blanche (index.html pointe vers /src/main.tsx).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kollab",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    // Toute adresse inconnue (/app/..., /fonctionnalites...) renvoie index.html : l'appli gère la route.
+    "not_found_handling": "single-page-application"
+  }
+}
