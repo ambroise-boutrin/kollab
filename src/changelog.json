@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.6.23",
+    "date": "2026-12-01",
+    "title": "Mise à jour plus claire",
+    "items": [
+      "Si la mise à jour de l'appli bureau échoue, tu vois la vraie raison",
+      "Un lien pour télécharger l'installeur directement"
+    ]
+  },
+  {
     "version": "0.6.22",
     "date": "2026-12-01",
     "title": "Des dossiers pour les documents",
