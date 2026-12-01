@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.6.20",
+    "date": "2026-12-01",
+    "title": "Tout retrouver, agir tout de suite",
+    "items": [
+      "La recherche Ctrl+K trouve aussi les messages du chat et le texte entier des documents",
+      "Aperçu à droite : changer un statut, prendre une tâche, appeler quelqu'un sans quitter la recherche",
+      "Sur téléphone, un onglet Chercher dans la barre du bas, avec actions rapides et tes tâches"
+    ]
+  },
+  {
     "version": "0.6.19",
     "date": "2026-11-25",
     "title": "Des emails qui arrivent",

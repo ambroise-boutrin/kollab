@@ -108,7 +108,7 @@ const fr = {
       { title: 'Export PDF', text: 'Sprints et documents, prêts à envoyer.' },
       { title: 'Écrire à plusieurs', text: 'Chacun voit le curseur des autres.' },
       { title: 'Résumé du lundi', text: 'Ta semaine par email.' },
-      { title: 'Recherche Ctrl+K', text: 'Tâches, messages et docs.' },
+      { title: 'Recherche Ctrl+K', text: 'Tâches, messages et docs, avec aperçu.' },
       { title: 'Corbeille', text: 'Rien n’est perdu pendant 30 jours.' },
       { title: 'Thèmes', text: 'Ta couleur, clair, sombre ou auto.' },
     ] as { title: string; text: string; soon?: boolean }[],
@@ -362,7 +362,7 @@ const en: Copy = {
       { title: 'PDF export', text: 'Sprints and documents, ready to send.' },
       { title: 'Write together', text: "Everyone sees each other's cursor." },
       { title: 'Monday summary', text: 'Your week by email.' },
-      { title: 'Ctrl+K search', text: 'Tasks, messages and docs.' },
+      { title: 'Ctrl+K search', text: 'Tasks, messages and docs, with preview.' },
       { title: 'Trash', text: 'Nothing is lost for 30 days.' },
       { title: 'Themes', text: 'Your color, light, dark or auto.' },
     ],
@@ -557,6 +557,14 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.20': {
+    title: 'Find anything, act right away',
+    items: [
+      'Ctrl+K search now covers chat messages and the full text of documents',
+      'Preview on the right: change a status, take a task, call someone without leaving the search',
+      'On phone, a Search tab in the bottom bar with quick actions and your tasks',
+    ],
+  },
   '0.6.19': {
     title: 'Emails that arrive',
     items: [

@@ -231,6 +231,19 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
     return () => clearTimeout(t)
   }, [lastId])
 
+  // Message ouvert depuis la recherche : on le montre et on le surligne un instant.
+  const wantedMsg = docked ? null : params.get('message')
+  const [found, setFound] = useState<string | null>(null)
+  const hasWanted = !!wantedMsg && messages.some((m) => m.id === wantedMsg)
+  useEffect(() => {
+    if (!hasWanted || !wantedMsg) return
+    const t = setTimeout(() => {
+      document.getElementById(`msg-${wantedMsg}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      setFound(wantedMsg)
+    }, 600)
+    return () => clearTimeout(t)
+  }, [hasWanted, wantedMsg])
+
   // Adresses des pièces jointes affichées (valables une heure).
   const missing = messages.flatMap((m) => m.attachments ?? []).map((a) => a.path).filter((p) => !(p in urls))
   const missingKey = missing.join('|')
@@ -463,7 +476,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
             // Message écrit sur Discord par quelqu'un qui a relié son compte : rangé de son côté.
             const mine = m.authorId === me
             return (
-              <div key={m.id} className="msg-wrap">
+              <div key={m.id} id={`msg-${m.id}`} className={`msg-wrap${found === m.id ? ' found' : ''}`}>
                 {newDay && <div className="day-sep"><span>{dayLabel(m.createdAt)}</span></div>}
                 <div className={`msg${mine ? ' mine' : ''}${grouped ? ' grouped' : ''}${touched === m.id ? ' touched' : ''}`} onPointerUp={(e) => e.pointerType === 'touch' && setTouched((t) => (t === m.id ? null : m.id))}>
                   {!mine && (grouped ? <span className="msg-gutter" /> : m.discord && !author ? (
