@@ -6,6 +6,8 @@ import { Icon } from './Icon'
 import { useToast } from './Toast'
 import { useStore } from '../lib/store'
 import { IS_DESKTOP } from '../lib/updates'
+import { clearOffer, pendingOffer } from '../lib/offerIntent'
+import { tourDone } from '../lib/intro'
 import { PLAN_LIMITS, type Billing, type Member, type NudgeKind, type Offer, type Plan } from '../lib/types'
 
 /** Ouvre la fenêtre des offres (depuis n'importe où). */
@@ -65,6 +67,8 @@ export function BillingProvider({ children }: { children: ReactNode }) {
   const gid = workspace?.group.id
   const [billing, setBilling] = useState<Billing | null>(null)
   const [plans, setPlans] = useState(false)
+  /** Offre cliquée sur le site, à mettre en avant dans la fenêtre. */
+  const [chosen, setChosen] = useState<Offer | null>(null)
   const [lockOpen, setLockOpen] = useState(true)
   const [nudged, setNudged] = useState<NudgeKind | null>(null)
   const watch = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
@@ -136,6 +140,27 @@ export function BillingProvider({ children }: { children: ReactNode }) {
   const isAdmin = me?.role === 'admin' || backend.mode === 'demo'
   const late = billing?.status === 'past_due' && billing.plan !== 'free'
 
+  // Arrivée depuis un bouton d'offre du site : la fenêtre s'ouvre seule, l'offre déjà choisie.
+  useEffect(() => {
+    if (!billing || !workspace) return
+    const o = pendingOffer()
+    if (!o) return
+    clearOffer()
+    if (billing.plan !== 'free' || !isAdmin) {
+      if (user && !tourDone(user.id) && !user.onboarded) window.dispatchEvent(new Event('kollab:tour'))
+      return
+    }
+    setChosen(o)
+    setPlans(true)
+  }, [billing, workspace, isAdmin, user])
+
+  const closePlans = useCallback(() => {
+    setPlans(false)
+    // La visite de l'app attendait la fin du choix d'offre.
+    if (chosen && user && !tourDone(user.id) && !user.onboarded) window.dispatchEvent(new Event('kollab:tour'))
+    setChosen(null)
+  }, [chosen, user])
+
   // Rappels de mise à niveau : seulement pour un groupe en Gratuit (ou en fin d'essai).
   useEffect(() => {
     const on = async (e: Event) => {
@@ -182,7 +207,7 @@ export function BillingProvider({ children }: { children: ReactNode }) {
         </button>
       )}
       {plans && billing && workspace && (
-        <PlansDialog billing={billing} groupName={workspace.group.name} isAdmin={isAdmin} onPay={pay} onPortal={portal} onClose={() => setPlans(false)} />
+        <PlansDialog billing={billing} groupName={workspace.group.name} isAdmin={isAdmin} chosen={chosen} onPay={pay} onPortal={portal} onClose={closePlans} />
       )}
       {nudged && billing && !plans && (
         <NudgeDialog
@@ -203,11 +228,11 @@ export function BillingProvider({ children }: { children: ReactNode }) {
 }
 
 /** Fenêtre au centre avec les trois offres (piste A). */
-function PlansDialog({ billing, groupName, isAdmin, onPay, onPortal, onClose }: {
-  billing: Billing; groupName: string; isAdmin: boolean
+function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onClose }: {
+  billing: Billing; groupName: string; isAdmin: boolean; chosen: Offer | null
   onPay: (o: Offer) => Promise<void>; onPortal: () => Promise<void>; onClose: () => void
 }) {
-  const [yearly, setYearly] = useState(false)
+  const [yearly, setYearly] = useState(chosen === 'team_year')
   const [busy, setBusy] = useState<Offer | null>(null)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -227,7 +252,7 @@ function PlansDialog({ billing, groupName, isAdmin, onPay, onPortal, onClose }: 
       <div className="modal plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">
         <div className="plans-head">
           <div>
-            <h2 id="plans-title">Choisis l'offre du groupe</h2>
+            <h2 id="plans-title">{chosen ? `Dernière étape : l’offre de ${groupName}` : 'Choisis l\'offre du groupe'}</h2>
             <p className="muted">{groupName} · {billing.members} membre{billing.members > 1 ? 's' : ''} · offre {PLAN_NAME[billing.plan]}</p>
           </div>
           <div className="plans-tools">
@@ -252,7 +277,7 @@ function PlansDialog({ billing, groupName, isAdmin, onPay, onPortal, onClose }: 
             <button className="btn soft" disabled>{billing.plan === 'free' ? 'Offre actuelle' : 'Inclus'}</button>
           </section>
 
-          <section className="plan-card plan-team">
+          <section className={`plan-card plan-team${chosen === 'team_month' || chosen === 'team_year' ? ' plan-chosen' : ''}`}>
             <div className="plan-top"><h3>Équipe</h3><span className="plan-tag">{billing.plan === 'team' ? (billing.trialEnd ? `Essai · ${shortDate(billing.trialEnd)}` : 'Actuelle') : billing.trialUsed ? 'Conseillée' : '30 jours offerts'}</span></div>
             <div className="plan-price"><b>{yearly ? '100 €' : '10 €'}</b><span>{yearly ? 'par an' : 'par mois'}</span></div>
             <ul>
@@ -270,7 +295,7 @@ function PlansDialog({ billing, groupName, isAdmin, onPay, onPortal, onClose }: 
             )}
           </section>
 
-          <section className="plan-card plan-founder">
+          <section className={`plan-card plan-founder${chosen === 'founder' ? ' plan-chosen' : ''}`}>
             <div className="plan-top"><h3>Fondateur</h3><span className="plan-tag">{billing.plan === 'founder' ? 'Actuelle' : `${billing.founderLeft} place${billing.founderLeft > 1 ? 's' : ''}`}</span></div>
             <div className="plan-price"><b>49 €</b><span>par an</span></div>
             <ul>

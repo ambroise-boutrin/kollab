@@ -587,9 +587,8 @@
 /* Tarifs : trois offres, aplats francs. */
 .k-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
 .k-plan { border-radius: 28px; padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 18px; border: 1.5px solid var(--ink); }
-.k-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.k-plan-top h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 800; }
-.k-plan-top span { font-size: 13px; font-weight: 700; border-radius: 8px; padding: 4px 10px; background: rgba(15, 15, 20, .08); }
+.k-plan-name { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 800; }
+.k-plan-note { margin: 0; font-weight: 600; font-size: 15px; }
 .k-plan .k-price-tag { flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; }
 .k-plan .k-price-tag b { font-size: clamp(52px, 6vw, 80px); }
 .k-plan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
@@ -597,8 +596,36 @@
 .k-plan-list li::before { content: '✓'; font-weight: 800; }
 .k-plan-team { background: var(--indigo); border-color: var(--indigo); color: #fff; }
 .k-plan-team .k-price-tag span { color: rgba(255, 255, 255, .85); }
-.k-plan-team .k-plan-top span { background: rgba(255, 255, 255, .2); }
 .k-plan-founder { background: var(--yellow); }
 .k-plan-founder .k-price-tag span { color: var(--ink); }
 .k-plans-foot { margin: 18px 0 0; color: var(--mute); font-size: 14px; }
 @media (max-width: 900px) { .k-plans { grid-template-columns: minmax(0, 1fr); } }
+
+/* Offres mises en avant : bandeau Fondateur, lien Tarifs, choix mois/an, étapes jusqu'au paiement. */
+.k-show-sm { display: none; }
+.k-promo { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 9px max(16px, env(safe-area-inset-right, 0px)) 9px max(16px, env(safe-area-inset-left, 0px)); background: var(--yellow); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; text-align: center; }
+.k-promo u { text-underline-offset: 3px; white-space: nowrap; }
+.k-promo:hover u { text-decoration-thickness: 2px; }
+.k-prices { white-space: nowrap; }
+.k-prices span { color: var(--mute); font-weight: 500; }
+.k-prices[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.k-hero-prices { color: var(--mute); font-size: 14px; font-weight: 500; text-decoration: none; }
+.k-hero-prices:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.k-pricing-home .k-plans { margin-top: 8px; }
+.k-billing { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.k-billing > span { color: var(--mute); font-size: 15px; }
+.k-switch { display: inline-flex; gap: 2px; padding: 4px; border-radius: 10px; background: #F5F6FA; }
+.k-switch button { border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: 15px; padding: 9px 16px; border-radius: 7px; cursor: pointer; transition: background-color .2s, color .2s; }
+.k-switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.k-switch button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.k-paysteps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.k-paysteps li { background: #F5F6FA; border-radius: 16px; padding: 20px 22px; font-size: 16px; display: flex; flex-direction: column; gap: 6px; }
+.k-paysteps b { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; color: var(--indigo); }
+@media (max-width: 900px) {
+  .k-plan-team { order: -1; }
+  .k-paysteps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .k-show-sm { display: inline; }
+  .k-promo { font-size: 13px; }
+}

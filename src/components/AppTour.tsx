@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { finishTour, tourDone } from '../lib/intro'
+import { pendingOffer } from '../lib/offerIntent'
 import { useStore } from '../lib/store'
 import { SpotlightTour, type TourStep } from './DemoTour'
 
@@ -28,8 +29,8 @@ export function AppTour() {
   const me = workspace?.members.find((m) => m.id === user?.id)
   const steps = me && me.role !== 'admin' ? GUEST_STEPS : STEPS
   const uid = user?.id ?? ''
-  // Déjà faite sur un autre appareil : le compte le sait, on ne la remontre pas.
-  const [open, setOpen] = useState(() => !!uid && !tourDone(uid) && !user?.onboarded)
+  // Déjà faite sur un autre appareil ; après la fenêtre des offres si une offre a été choisie sur le site : le compte le sait, on ne la remontre pas.
+  const [open, setOpen] = useState(() => !!uid && !tourDone(uid) && !user?.onboarded && !pendingOffer())
   const close = useCallback(() => {
     finishTour(uid)
     setOpen(false)

@@ -4,6 +4,7 @@ import { IS_TAURI } from './lib/base'
 import { startUpdates } from './lib/updates'
 import { blockPinchZoom, trackViewport } from './lib/viewport'
 import { applyTheme, loadThemeChoice } from './lib/themes'
+import { captureOffer } from './lib/offerIntent'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/plus-jakarta-sans'
 import './styles.css'
@@ -41,6 +42,7 @@ const GitHubDone = lazy(() => import('./GitHubDone'))
 const ghPopup = new URLSearchParams(search).has('gh-popup')
 
 if (showApp) {
+  captureOffer()
   blockPinchZoom()
   applyTheme(loadThemeChoice())
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(loadThemeChoice()))

@@ -241,6 +241,8 @@ textarea.input { resize: vertical; min-height: 90px; }
 .login-steps span { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 30%, transparent); }
 .login-sent { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .login-sent-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.login-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-size: 14px; }
+.login-offer b { font-weight: 600; }
 @media (max-width: 980px) {
   .login { display: block; padding: 0 16px; }
   .login-art { display: none; }
@@ -2977,6 +2979,7 @@ body:has(.note-back) .modal-back { z-index: 110; }
 .plan-card .btn { min-height: 48px; border-radius: 14px; }
 .plan-team { background: #5546E0; border-color: #5546E0; color: #fff; }
 .plan-team .plan-tag { background: rgba(255,255,255,.18); color: #fff; }
+.plan-chosen { outline: 3px solid var(--text); outline-offset: 3px; }
 .plan-founder { background: #FFD23F; border-color: #FFD23F; color: #14142B; }
 .plan-founder .plan-tag { background: rgba(20,20,43,.1); color: #14142B; }
 .btn.plan-btn-light { background: #fff; color: #5546E0; font-weight: 700; }
