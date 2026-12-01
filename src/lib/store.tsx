@@ -65,6 +65,8 @@ interface Store {
   saveTask(task: Task): Promise<void>
   createTask(partial: Pick<Task, 'title' | 'status'> & Partial<Task>): Promise<Task>
   deleteTask(id: string): Promise<void>
+  /** Range des documents et fichiers : tout de suite à l'écran, remis en place si l'envoi échoue. */
+  moveToFolder(items: { kind: 'note' | 'document'; id: string }[], folderId: string | null): Promise<void>
   memberName(id: string | null): string
   /** Notifications (attribution, mention, invitation), récentes d'abord. */
   notifications: AppNotification[]
@@ -351,6 +353,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await backend.deleteTask(id)
   }, [])
 
+  const moveToFolder = useCallback(
+    async (items: { kind: 'note' | 'document'; id: string }[], folderId: string | null) => {
+      const notes = new Set(items.filter((x) => x.kind === 'note').map((x) => x.id))
+      const docs = new Set(items.filter((x) => x.kind === 'document').map((x) => x.id))
+      const before = new Map<string, string | null>()
+      setWorkspace((w) => {
+        if (!w) return w
+        for (const n of w.notes) if (notes.has(n.id)) before.set(n.id, n.folderId ?? null)
+        for (const d of w.documents) if (docs.has(d.id)) before.set(d.id, d.folderId ?? null)
+        return {
+          ...w,
+          notes: w.notes.map((n) => (notes.has(n.id) ? { ...n, folderId } : n)),
+          documents: w.documents.map((d) => (docs.has(d.id) ? { ...d, folderId } : d)),
+        }
+      })
+      try {
+        await backend.moveToFolder(items, folderId)
+      } catch (e) {
+        setWorkspace((w) =>
+          w
+            ? {
+                ...w,
+                notes: w.notes.map((n) => (before.has(n.id) && n.folderId === folderId ? { ...n, folderId: before.get(n.id) ?? null } : n)),
+                documents: w.documents.map((d) => (before.has(d.id) && d.folderId === folderId ? { ...d, folderId: before.get(d.id) ?? null } : d)),
+              }
+            : w,
+        )
+        throw e
+      }
+    },
+    [],
+  )
+
   const memberName = useCallback(
     (id: string | null) => workspace?.members.find((m) => m.id === id)?.name ?? 'Personne',
     [workspace],
@@ -362,8 +397,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [online, workspace, user?.id],
   )
   const value = useMemo<Store>(
-    () => ({ backend, user, ready, loadError, workspace, groups, switchGroup, online: visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, memberName, notifications, unread, markAllRead, removeNotification }),
-    [user, ready, loadError, workspace, groups, switchGroup, visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, memberName, notifications, unread, markAllRead, removeNotification],
+    () => ({ backend, user, ready, loadError, workspace, groups, switchGroup, online: visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification }),
+    [user, ready, loadError, workspace, groups, switchGroup, visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
