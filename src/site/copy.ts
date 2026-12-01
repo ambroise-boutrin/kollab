@@ -565,6 +565,13 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.23': {
+    title: 'Clearer updates',
+    items: [
+      'If the desktop app update fails, you see the real reason',
+      'A link to download the installer directly',
+    ],
+  },
   '0.6.22': {
     title: 'Folders for your documents',
     items: [
