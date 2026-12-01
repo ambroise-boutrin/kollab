@@ -1,7 +1,8 @@
 // Supprime le compte de l'utilisateur connecté, comme le prévoient les CGU.
-// Ses groupes ne restent jamais sans admin : un autre membre est promu, et un groupe vide est supprimé.
+// Ses groupes ne restent jamais sans admin (voir _shared/delete-user.ts).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 import { sendEmail } from '../_shared/email.ts'
+import { deleteUser } from '../_shared/delete-user.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -20,27 +21,8 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-  const { data: memberships } = await admin.from('group_members').select('group_id, role').eq('user_id', uid)
-  for (const m of memberships ?? []) {
-    const { data: others } = await admin
-      .from('group_members')
-      .select('user_id, role')
-      .eq('group_id', m.group_id)
-      .neq('user_id', uid)
-      .order('joined_at')
-    if (!others?.length) {
-      await admin.from('groups').delete().eq('id', m.group_id)
-    } else if (m.role === 'admin' && !others.some((o) => o.role === 'admin')) {
-      const next = others.find((o) => o.role === 'member') ?? others[0]
-      await admin.from('group_members').update({ role: 'admin' }).eq('group_id', m.group_id).eq('user_id', next.user_id)
-    }
-  }
-
-  const { data: files } = await admin.storage.from('avatars').list(uid)
-  if (files?.length) await admin.storage.from('avatars').remove(files.map((f) => `${uid}/${f.name}`))
-
-  const { error } = await admin.auth.admin.deleteUser(uid)
-  if (error) return new Response(error.message, { status: 500, headers: cors })
+  const error = await deleteUser(admin, uid)
+  if (error) return new Response(error, { status: 500, headers: cors })
   // Confirmation par email, après coup : le compte n'existe plus, l'email part quand même.
   if (auth.user?.email) {
     const meta = auth.user.user_metadata ?? {}

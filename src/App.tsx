@@ -18,6 +18,7 @@ import { LoadError } from './pages/LoadError'
 import { Login } from './pages/Login'
 import { NewPassword } from './pages/NewPassword'
 import { Settings } from './pages/Settings'
+import { Admin } from './pages/Admin'
 
 export function App() {
   const { ready, user, workspace, groups, loadError } = useStore()
@@ -57,6 +58,7 @@ export function App() {
           <Route path="groupe" element={<Navigate to="/equipe" replace />} />
           <Route path="projet" element={<ProjectSettings />} />
           <Route path="reglages" element={<Settings />} />
+          <Route path="admin" element={<Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

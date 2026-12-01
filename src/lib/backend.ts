@@ -1,3 +1,4 @@
+import type { AdminApi } from './admin'
 import type { Billing, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
@@ -240,6 +241,8 @@ export interface Backend {
   watchNotifications(onNew: (n: AppNotification) => void): () => void
   /** Notifications sur cet appareil (Web Push) : null en démo. */
   push: PushApi | null
+  /** Espace admin de Kollab (les fonctions serveur refusent tout compte non admin). */
+  admin: AdminApi
 
   setDiscordWebhook(url: string | null): Promise<void>
   notifyDiscord(event: DiscordEvent): Promise<void>

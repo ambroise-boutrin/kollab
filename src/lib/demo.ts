@@ -1,5 +1,6 @@
 import { newId, type Backend, type RoomEvent, type TrashItem, type GroupSetup, type LiveHandlers, type User, type Workspace } from './backend'
 import { guessNoteKind } from './noteKinds'
+import { demoAdmin } from './demoAdmin'
 import type { ActivityItem, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
 
 /**
@@ -932,6 +933,7 @@ export const demoBackend: Backend = {
   },
 
   push: null,
+  admin: demoAdmin,
 
   async notifyDiscord() {
     // Rien à envoyer en mode démo.

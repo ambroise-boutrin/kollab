@@ -25,6 +25,7 @@ import { StatusSheet, untilLabel } from './StatusSheet'
 import { ChatBubble, Dock, DockToggle } from './Dock'
 import { OfflineBar } from './OfflineBar'
 import { BillingProvider } from './Plans'
+import { usePlatformAdmin } from '../pages/Admin'
 
 const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
   { to: '/', label: 'Accueil', icon: 'home' },
@@ -251,6 +252,7 @@ export function Layout() {
   const openNew = useCallback(() => setCreating('create'), [])
   const { pathname } = useLocation()
   const onHome = pathname === '/'
+  const platformAdmin = usePlatformAdmin()
   const myOpen = workspace?.tasks.filter((t) => t.assigneeIds.includes(user?.id ?? 'me') && t.status !== 'done').length ?? 0
 
   return (
@@ -273,6 +275,12 @@ export function Layout() {
               {n.to === '/tableau' && myOpen > 0 && <span className="badge" aria-label={`${myOpen} tâches pour toi`}>{myOpen}</span>}
             </NavLink>
           ))}
+          {platformAdmin && (
+            <NavLink to="/admin" className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
+              <Icon name="shield" size={18} />
+              Admin
+            </NavLink>
+          )}
         </div>
         <div className="sidebar-foot">
           <ProfileMenu />
@@ -346,6 +354,12 @@ export function Layout() {
                   {n.label}
                 </NavLink>
               ))}
+              {platformAdmin && (
+                <NavLink to="/admin" onClick={close} className={({ isActive }) => `tab-more-item${isActive ? ' active' : ''}`}>
+                  <span><Icon name="shield" size={22} /></span>
+                  Admin
+                </NavLink>
+              )}
               <button className="tab-more-item" onClick={() => { close(); setAccount(true) }}>
                 <span><Icon name="user" size={22} /></span>
                 Mon compte
