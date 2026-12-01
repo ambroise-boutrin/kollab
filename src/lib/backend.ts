@@ -1,5 +1,5 @@
 import type { AdminApi } from './admin'
-import type { Billing, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
+import type { Billing, NudgeKind, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
   id: string
@@ -202,6 +202,8 @@ export interface Backend {
   checkoutUrl(offer: Offer): Promise<string>
   /** Adresse du portail Stripe : carte, factures, résiliation (admin). */
   billingPortalUrl(): Promise<string>
+  /** Un membre prévient les admins qu'il aimerait passer à Équipe ; -1 si déjà fait aujourd'hui. */
+  askUpgrade(reason: NudgeKind): Promise<number>
 
   /** Corbeille du projet ouvert (null si la base ne la connaît pas encore). */
   listTrash(): Promise<TrashItem[] | null>

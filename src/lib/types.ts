@@ -251,7 +251,13 @@ export interface Billing {
   /** Plus de membres que l'offre n'en permet : lecture seule. */
   locked: boolean
   founderLeft: number
+  /** Octets utilisés par les fichiers du groupe (absent tant que la base ne le donne pas). */
+  storageUsed?: number
+  storageLimit?: number
 }
+
+/** Ce qui déclenche un rappel de mise à niveau. */
+export type NudgeKind = 'discord' | 'calls' | 'members' | 'storage' | 'trial'
 
 /** Limites par offre (doivent suivre plan_member_limit en base). */
 export const PLAN_LIMITS: Record<Plan, { members: number; storageGb: number; discord: boolean; groupCalls: boolean }> = {
@@ -289,7 +295,7 @@ export interface ActivityItem {
   createdAt: string
 }
 
-export type NotificationKind = 'assigned' | 'mention' | 'invited' | 'joined'
+export type NotificationKind = 'assigned' | 'mention' | 'invited' | 'joined' | 'upgrade'
 
 export interface AppNotification {
   id: string
