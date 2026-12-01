@@ -817,6 +817,16 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return { id: r.id, taskId: r.task_id, authorId: r.author_id, body: r.body, createdAt: r.created_at }
     },
 
+    async searchMessages(q, limit = 20) {
+      const term = q.trim()
+      if (!groupId || term.length < 2) return []
+      const like = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+      const rows = must(
+        await sb.from('messages').select('*').eq('group_id', groupId).is('deleted_at', null).ilike('body', like).order('created_at', { ascending: false }).limit(limit),
+      ) as MessageRow[]
+      return rows.map(toMessage)
+    },
+
     async listMessages(channelId) {
       // Les 200 derniers, du plus ancien au plus récent.
       const rows = (must(

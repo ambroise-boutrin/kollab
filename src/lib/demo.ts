@@ -631,6 +631,13 @@ export const demoBackend: Backend = {
     return c
   },
 
+  async searchMessages(q, limit = 20) {
+    const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const term = fold(q.trim())
+    if (term.length < 2) return []
+    return read().messages.filter((m) => !m.deletedAt && fold(m.body).includes(term)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit)
+  },
+
   async listMessages(channelId) {
     return read().messages.filter((m) => m.channelId === channelId).map((m) => (m.deletedAt ? { ...m, body: '' } : m))
   },
