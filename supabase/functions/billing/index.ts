@@ -10,11 +10,42 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
-// Offres vendues → identifiant du prix Stripe (secrets de la fonction).
-const PRICES: Record<string, string | undefined> = {
-  team_month: Deno.env.get('STRIPE_PRICE_TEAM_MONTH'),
-  team_year: Deno.env.get('STRIPE_PRICE_TEAM_YEAR'),
-  founder: Deno.env.get('STRIPE_PRICE_FOUNDER'),
+// Offres vendues. Les prix sont créés tout seuls dans Stripe au premier paiement (lookup_key),
+// sauf si un identifiant de prix est donné en secret (STRIPE_PRICE_*).
+const OFFERS: Record<string, { env: string; lookup: string; name: string; amount: number; interval: 'month' | 'year' }> = {
+  team_month: { env: 'STRIPE_PRICE_TEAM_MONTH', lookup: 'kollab_team_month', name: 'Kollab Équipe', amount: 1000, interval: 'month' },
+  team_year: { env: 'STRIPE_PRICE_TEAM_YEAR', lookup: 'kollab_team_year', name: 'Kollab Équipe', amount: 10000, interval: 'year' },
+  founder: { env: 'STRIPE_PRICE_FOUNDER', lookup: 'kollab_founder', name: 'Kollab Fondateur', amount: 4900, interval: 'year' },
+}
+
+async function priceFor(stripe: Stripe, offer: string): Promise<string | null> {
+  const o = OFFERS[offer]
+  if (!o) return null
+  const fixed = Deno.env.get(o.env)
+  if (fixed) return fixed
+  const found = await stripe.prices.list({ lookup_keys: [o.lookup], active: true, limit: 1 })
+  if (found.data[0]) return found.data[0].id
+  const created = await stripe.prices.create({
+    currency: 'eur',
+    unit_amount: o.amount,
+    recurring: { interval: o.interval },
+    lookup_key: o.lookup,
+    product_data: { name: o.name },
+  })
+  return created.id
+}
+
+// Le site est servi à plusieurs adresses : on revient sur celle d'où part le paiement.
+const ORIGINS = [
+  /^https:\/\/kollab-tan-nu\.vercel\.app$/,
+  /^https:\/\/(www\.)?kollabdev\.tech$/,
+  /^https:\/\/([a-z0-9-]+\.)?kollab[a-z0-9-]*\.pages\.dev$/,
+  /^https:\/\/kollab-[a-z0-9-]+\.vercel\.app$/,
+  /^http:\/\/localhost:\d+$/,
+]
+function appBase(req: Request): string {
+  const origin = req.headers.get('Origin') ?? ''
+  return ORIGINS.some((r) => r.test(origin)) ? `${origin}/app` : APP_URL
 }
 const FOUNDER_SEATS = 20
 const TRIAL_DAYS = 30
@@ -42,7 +73,7 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const { data: billing } = await admin.from('group_billing').select('*').eq('group_id', groupId).maybeSingle()
-  const back = `${APP_URL}?groupe=${groupId}`
+  const back = `${appBase(req)}?groupe=${groupId}`
 
   if (action === 'portal') {
     if (!billing?.stripe_customer_id) return json({ error: 'pas_de_client' }, 400)
@@ -51,8 +82,7 @@ Deno.serve(async (req) => {
   }
 
   if (action !== 'checkout') return json({ error: 'action_inconnue' }, 400)
-  const price = PRICES[offer as string]
-  if (!price) return json({ error: 'offre_inconnue' }, 400)
+  if (!OFFERS[offer as string]) return json({ error: 'offre_inconnue' }, 400)
 
   // Déjà abonné : on change d'offre dans le portail, pas avec un second abonnement.
   if (billing?.stripe_subscription_id && billing.status !== 'canceled') {
@@ -77,6 +107,9 @@ Deno.serve(async (req) => {
     customer = c.id
     await admin.from('group_billing').upsert({ group_id: groupId, stripe_customer_id: customer, updated_at: new Date().toISOString() })
   }
+
+  const price = await priceFor(stripe, offer as string)
+  if (!price) return json({ error: 'offre_inconnue' }, 400)
 
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',

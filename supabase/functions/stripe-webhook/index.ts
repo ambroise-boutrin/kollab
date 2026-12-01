@@ -17,6 +17,17 @@ const add = (env: string, plan: string, period: string) => {
 add('STRIPE_PRICE_TEAM_MONTH', 'team', 'month')
 add('STRIPE_PRICE_TEAM_YEAR', 'team', 'year')
 add('STRIPE_PRICE_FOUNDER', 'founder', 'year')
+// Prix créés tout seuls par la fonction billing (lookup_key), sans identifiant à copier.
+const BY_LOOKUP: Record<string, { plan: string; period: string }> = {
+  kollab_team_month: { plan: 'team', period: 'month' },
+  kollab_team_year: { plan: 'team', period: 'year' },
+  kollab_founder: { plan: 'founder', period: 'year' },
+}
+const planOf = (sub: Stripe.Subscription) => {
+  const price = sub.items.data[0]?.price
+  return (price && (PLAN_BY_PRICE[price.id] ?? (price.lookup_key ? BY_LOOKUP[price.lookup_key] : undefined)))
+    ?? BY_LOOKUP[`kollab_${sub.metadata?.offer ?? ''}`]
+}
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
@@ -24,7 +35,7 @@ async function save(sub: Stripe.Subscription) {
   const groupId = sub.metadata?.group_id
   if (!groupId) return
   const item = sub.items.data[0]
-  const known = item ? PLAN_BY_PRICE[item.price.id] : undefined
+  const known = planOf(sub)
   const ended = sub.status === 'canceled' || sub.status === 'incomplete_expired' || sub.status === 'unpaid'
   const late = sub.status === 'past_due'
   const { data: prev } = await admin.from('group_billing').select('status, grace_until').eq('group_id', groupId).maybeSingle()
@@ -56,7 +67,7 @@ async function mail(event: Stripe.Event, sub: Stripe.Subscription, template: str
   if (!to) return
   const { data: group } = await admin.from('groups').select('name').eq('id', groupId).maybeSingle()
   const item = sub.items.data[0]
-  const known = item ? PLAN_BY_PRICE[item.price.id] : undefined
+  const known = planOf(sub)
   const data = {
     group: group?.name ?? 'ton groupe',
     plan: known?.plan ?? 'team',
