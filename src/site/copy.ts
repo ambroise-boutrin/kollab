@@ -573,6 +573,20 @@ export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = 
       'A quiet reminder when a Free plan limit gets in the way, and 3 days before the trial ends. Members can ping their admin',
     ],
   },
+  '0.6.24': {
+    title: 'File without waiting',
+    items: [
+      'A document moved into a folder goes there instantly',
+      'If saving fails, it goes back where it was and you are told',
+    ],
+  },
+  '0.6.23': {
+    title: 'Clearer updates',
+    items: [
+      'If the desktop app update fails, you see the real reason',
+      'A link to download the installer directly',
+    ],
+  },
   '0.6.22': {
     title: 'Folders for your documents',
     items: [

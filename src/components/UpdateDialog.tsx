@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react'
 import { dismissUpdate, IS_DESKTOP, onUpdate, RELEASES, type PendingUpdate } from '../lib/updates'
 import { Icon } from './Icon'
 import { LogoMark } from './Logo'
+import { openExternal } from '../lib/links'
+
+// Installeur de la dernière version, pour réinstaller à la main si la mise à jour échoue.
+const DOWNLOAD_URL = 'https://kollab-tan-nu.vercel.app/#telecharger'
+
+/** L'updater Tauri rejette avec une simple chaîne : on garde le vrai message. */
+const reason = (e: unknown) => (e instanceof Error ? e.message : typeof e === 'string' ? e : '')
 
 type Phase = 'offer' | 'downloading' | 'restarting'
 
@@ -38,7 +45,9 @@ export function UpdateDialog() {
     } catch (e) {
       document.documentElement.classList.remove('restarting')
       setPhase('offer')
-      setError(e instanceof Error ? e.message : 'La mise à jour a échoué. Réessaie plus tard.')
+      console.error('mise à jour', e)
+      const why = reason(e)
+      setError(`La mise à jour a échoué${why ? ` : ${why}` : '.'}`)
     }
   }
 
@@ -68,7 +77,17 @@ export function UpdateDialog() {
 
         {phase === 'offer' ? (
           <>
-            {error && <p role="alert" style={{ color: 'var(--danger)', margin: 0, fontSize: 14 }}>{error}</p>}
+            {error && (
+              <p role="alert" style={{ color: 'var(--danger)', margin: 0, fontSize: 14, overflowWrap: 'anywhere' }}>
+                {error}
+                {IS_DESKTOP && (
+                  <>
+                    {' '}
+                    <button className="link-btn" onClick={() => void openExternal(DOWNLOAD_URL)}>Télécharger l’installeur</button>
+                  </>
+                )}
+              </p>
+            )}
             <div className="update-actions">
               <button className="btn soft" onClick={dismissUpdate}>Plus tard</button>
               <button className="btn update-go" onClick={() => void install()} autoFocus>

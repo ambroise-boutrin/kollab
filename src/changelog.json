@@ -10,6 +10,24 @@
     ]
   },
   {
+    "version": "0.6.24",
+    "date": "2026-12-01",
+    "title": "Ranger sans attendre",
+    "items": [
+      "Un document rangé dans un dossier y va tout de suite, sans délai",
+      "Si l'envoi échoue, il revient à sa place et tu es prévenu"
+    ]
+  },
+  {
+    "version": "0.6.23",
+    "date": "2026-12-01",
+    "title": "Mise à jour plus claire",
+    "items": [
+      "Si la mise à jour de l'appli bureau échoue, tu vois la vraie raison",
+      "Un lien pour télécharger l'installeur directement"
+    ]
+  },
+  {
     "version": "0.6.22",
     "date": "2026-12-01",
     "title": "Des dossiers pour les documents",
@@ -17,9 +35,9 @@
       "Range tes documents et fichiers dans des dossiers colorés, avec des sous-dossiers",
       "Sur ordinateur, glisse un document sur un dossier pour le ranger",
       "« Déplacer vers… » partout, aussi sur téléphone. Supprimer un dossier ne supprime rien dedans"
-      ]
-    },
-    {
+    ]
+  },
+  {
     "version": "0.6.21",
     "date": "2026-12-01",
     "title": "Viens avec ton projet",
@@ -27,9 +45,9 @@
       "Importer depuis Trello, Notion ou Jira : dépose le fichier d'export, ton tableau Kollab se remplit sous tes yeux",
       "Colonnes, personnes, échéances, points et commentaires repris ; les pages Notion deviennent des documents",
       "Tu choisis où va chaque colonne avant d'importer. Le fichier ne quitte pas ton appareil"
-      ]
-    },
-    {
+    ]
+  },
+  {
     "version": "0.6.20",
     "date": "2026-12-01",
     "title": "Tout retrouver, agir tout de suite",
