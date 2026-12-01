@@ -131,13 +131,17 @@ const scenes = {
     await finish(s, 'revues' + (lang === 'en' ? '-en' : ''), { posterAt: 2.2 })
   },
 
-  // Documents : un compte rendu, le menu « / », un tableau.
+  // Documents : un compte rendu rangé dans un dossier, le menu « / », un tableau.
   async documents(lang, t) {
     const s = await open({ lang })
     await boot(s, '/documents')
     await moveTo(s, 900, 600, 10)
     await action(s)
     await sleep(400)
+    await drag(s, s.page.locator('.nk-row', { hasText: 'Démo client du 21 nov.' }).first(), s.page.locator('.fd-tile', { hasText: 'Client Dupont' }).first())
+    await sleep(900)
+    await click(s, s.page.locator('.fd-tile', { hasText: 'Client Dupont' }).first())
+    await sleep(1100)
     await click(s, s.page.getByText('Démo client du 21 nov.').first())
     await sleep(1500)
     const pm = s.page.locator('.ProseMirror').first()

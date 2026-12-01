@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.6.22",
+    "date": "2026-12-01",
+    "title": "Des dossiers pour les documents",
+    "items": [
+      "Range tes documents et fichiers dans des dossiers colorés, avec des sous-dossiers",
+      "Sur ordinateur, glisse un document sur un dossier pour le ranger",
+      "« Déplacer vers… » partout, aussi sur téléphone. Supprimer un dossier ne supprime rien dedans"
+    ]
+  },
+  {
     "version": "0.6.19",
     "date": "2026-11-25",
     "title": "Des emails qui arrivent",

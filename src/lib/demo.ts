@@ -1,6 +1,6 @@
 import { newId, type Backend, type RoomEvent, type TrashItem, type GroupSetup, type LiveHandlers, type User, type Workspace } from './backend'
 import { guessNoteKind } from './noteKinds'
-import type { ActivityItem, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
+import type { ActivityItem, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Folder, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
 
 /**
  * Mode démo : tout est stocké dans le navigateur. Plusieurs onglets ouverts
@@ -32,6 +32,7 @@ interface DemoState {
   trashedNotes?: Note[]
   trashedLinks?: LinkItem[]
   trashedChannels?: Channel[]
+  trashedFolders?: Folder[]
   /** Historique des actions (le plus récent d'abord). */
   activity?: ActivityItem[]
   /** Contenu des documents texte (base64 Yjs). */
@@ -81,14 +82,24 @@ function seed(user: User): Workspace {
     sprintId: sprint === 2 ? s2 : sprint === 3 ? s3 : null,
     doneAt: status === 'done' ? new Date(Date.now() + (doneDay ?? -1) * DAY).toISOString() : null,
   })
+  const fClient = newId()
+  const fSprint = newId()
+  const fContrats = newId()
+  const folderAt = (d: number) => new Date(Date.now() - d * 86400e3).toISOString()
   return {
     sprints,
+    folders: [
+      { id: fSprint, name: 'Sprint 3', color: 'indigo', parentId: null, createdBy: 'me', createdAt: folderAt(6) },
+      { id: fClient, name: 'Client Dupont', color: 'corail', parentId: null, createdBy: 'sk', createdAt: folderAt(5) },
+      { id: fContrats, name: 'Contrats', color: 'rose', parentId: fClient, createdBy: 'sk', createdAt: folderAt(4) },
+      { id: newId(), name: 'Réunions', color: 'vert', parentId: null, createdBy: 'lm', createdAt: folderAt(3) },
+    ],
     notes: [
       { id: newId(), title: 'Daily du matin', kind: 'daily', pinned: true, preview: 'Daily du matin\nLéa : tableau kanban terminé, passe aux invitations.\nSami : table des groupes, finie ce soir.\nMoi : relecture de la visionneuse PDF.\nBlocage : aucun.', createdBy: 'lm', updatedBy: 'sk', createdAt: new Date(Date.now() - 5 * 3600e3).toISOString(), updatedAt: new Date(Date.now() - 40 * 60e3).toISOString() },
-      { id: newId(), title: 'Kollab v1', kind: 'cdc', pinned: true, preview: 'Contexte\nUne équipe de 4 qui code et suit ses tâches.\nObjectifs\nTâches liées aux PR, sprints, chat.', createdBy: 'sk', updatedBy: 'lm', createdAt: new Date(Date.now() - 6 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 26 * 3600e3).toISOString() },
+      { id: newId(), title: 'Kollab v1', kind: 'cdc', pinned: true, folderId: fClient, preview: 'Contexte\nUne équipe de 4 qui code et suit ses tâches.\nObjectifs\nTâches liées aux PR, sprints, chat.', createdBy: 'sk', updatedBy: 'lm', createdAt: new Date(Date.now() - 6 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 26 * 3600e3).toISOString() },
       { id: newId(), title: 'Démo client du 21 nov.', kind: 'cr', pinned: false, preview: 'Démo client\nPrésents : Moi, Sami, Léa\nLe client veut exporter le sprint en PDF.', createdBy: 'me', updatedBy: 'me', createdAt: new Date(Date.now() - 3 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 3 * 86400e3).toISOString() },
-      { id: newId(), title: 'Spec : invitations par email', kind: 'spec', pinned: false, preview: 'Problème\nLes invités ne voient pas le lien.\nSolution proposée\nUn email avec Rejoindre / Refuser.', createdBy: 'sk', updatedBy: 'sk', createdAt: new Date(Date.now() - 2 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 2 * 3600e3).toISOString() },
-      { id: newId(), title: 'Rétro du sprint 2', kind: 'retro', pinned: false, preview: 'Ce qui a bien marché\nLe poker planning.\nÀ changer\nDes tâches trop grosses.', createdBy: 'lm', updatedBy: 'lm', createdAt: new Date(Date.now() - 6 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 6 * 86400e3).toISOString() },
+      { id: newId(), title: 'Spec : invitations par email', kind: 'spec', pinned: false, folderId: fSprint, preview: 'Problème\nLes invités ne voient pas le lien.\nSolution proposée\nUn email avec Rejoindre / Refuser.', createdBy: 'sk', updatedBy: 'sk', createdAt: new Date(Date.now() - 2 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 2 * 3600e3).toISOString() },
+      { id: newId(), title: 'Rétro du sprint 2', kind: 'retro', pinned: false, folderId: fSprint, preview: 'Ce qui a bien marché\nLe poker planning.\nÀ changer\nDes tâches trop grosses.', createdBy: 'lm', updatedBy: 'lm', createdAt: new Date(Date.now() - 6 * 86400e3).toISOString(), updatedAt: new Date(Date.now() - 6 * 86400e3).toISOString() },
     ],
     group: { id: 'demo', name: 'Mon équipe', inviteCode: 'KOLLAB-DEMO', discordWebhookSet: false },
     members: [{ ...ME, name: user.name }, ...TEAM],
@@ -118,7 +129,7 @@ function seed(user: User): Workspace {
       { id: newId(), title: 'Dépôt GitHub', url: 'https://github.com/ambroise-boutrin/kollab' },
     ],
     documents: [
-      { id: newId(), name: 'Cahier des charges.pdf', mime: 'application/pdf', size: 2820, path: '/demo/cahier-des-charges.pdf', uploadedBy: 'sk', createdAt: new Date(Date.now() - 26 * 3600e3).toISOString() },
+      { id: newId(), name: 'Cahier des charges.pdf', mime: 'application/pdf', size: 2820, path: '/demo/cahier-des-charges.pdf', folderId: fClient, uploadedBy: 'sk', createdAt: new Date(Date.now() - 26 * 3600e3).toISOString() },
       { id: newId(), name: 'Maquette accueil.jpg', mime: 'image/jpeg', size: 66149, path: '/demo/maquette-accueil.jpg', uploadedBy: 'lm', createdAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
     ],
   }
@@ -155,6 +166,7 @@ function read(): DemoState {
         if (w && !w.documents) w.documents = []
         if (w && !w.sprints) w.sprints = []
         if (w && !w.notes) w.notes = []
+        if (w && !w.folders) w.folders = []
         for (const n of w?.notes ?? []) {
           if (!n.kind) n.kind = guessNoteKind(n.title)
           if (n.pinned === undefined) n.pinned = false
@@ -389,6 +401,7 @@ export const demoBackend: Backend = {
         w.documents = []
         w.sprints = []
         w.notes = []
+        w.folders = []
       }
       s.workspace = w
       s.messages = preset ? [] : seedMessages()
@@ -755,6 +768,9 @@ export const demoBackend: Backend = {
       const channel = (s.trashedChannels ?? []).find((c) => c.id === id)
       if (channel && s.workspace) s.workspace.channels.push(channel)
       s.trashedChannels = (s.trashedChannels ?? []).filter((c) => c.id !== id)
+      const folder = (s.trashedFolders ?? []).find((f) => f.id === id)
+      if (folder && s.workspace) s.workspace.folders = [...(s.workspace.folders ?? []), folder]
+      s.trashedFolders = (s.trashedFolders ?? []).filter((f) => f.id !== id)
     })
     emit({ kind: 'refresh' })
   },
@@ -775,8 +791,8 @@ export const demoBackend: Backend = {
     return link
   },
 
-  async uploadDocument(file) {
-    const doc: DocumentItem = { id: newId(), name: file.name, mime: file.type || 'application/octet-stream', size: file.size, path: `demo:${newId()}`, uploadedBy: 'me', createdAt: new Date().toISOString() }
+  async uploadDocument(file, folderId = null) {
+    const doc: DocumentItem = { id: newId(), name: file.name, mime: file.type || 'application/octet-stream', size: file.size, path: `demo:${newId()}`, uploadedBy: 'me', createdAt: new Date().toISOString(), folderId }
     demoFiles.set(doc.path, URL.createObjectURL(file))
     update((s) => {
       s.workspace?.documents.unshift(doc)
@@ -841,9 +857,9 @@ export const demoBackend: Backend = {
     }
   },
 
-  async createNote(title, kind = 'page') {
+  async createNote(title, kind = 'page', folderId = null) {
     const now = new Date().toISOString()
-    const note: Note = { id: newId(), title: title.trim() || 'Sans titre', kind, pinned: false, preview: '', createdBy: 'me', updatedBy: 'me', createdAt: now, updatedAt: now }
+    const note: Note = { id: newId(), title: title.trim() || 'Sans titre', kind, pinned: false, folderId, preview: '', createdBy: 'me', updatedBy: 'me', createdAt: now, updatedAt: now }
     update((s) => {
       s.workspace?.notes.unshift(note)
     })
@@ -867,6 +883,47 @@ export const demoBackend: Backend = {
       n.updatedAt = new Date().toISOString()
       n.updatedBy = 'me'
     })
+  },
+
+  async createFolder(name, color, parentId = null) {
+    const folder: Folder = { id: newId(), name: name.trim().slice(0, 80), color, parentId, createdBy: 'me', createdAt: new Date().toISOString() }
+    update((s) => {
+      if (s.workspace) s.workspace.folders = [...(s.workspace.folders ?? []), folder]
+    })
+    emit({ kind: 'refresh' })
+    return folder
+  },
+
+  async updateFolder(id, patch) {
+    update((s) => {
+      const f = s.workspace?.folders?.find((x) => x.id === id)
+      if (!f) return
+      if (patch.name !== undefined) f.name = patch.name.trim().slice(0, 80)
+      if (patch.color !== undefined) f.color = patch.color
+      if (patch.parentId !== undefined) f.parentId = patch.parentId
+    })
+    emit({ kind: 'refresh' })
+  },
+
+  async removeFolder(id) {
+    update((s) => {
+      const f = s.workspace?.folders?.find((x) => x.id === id)
+      if (!f || !s.workspace) return
+      s.workspace.folders = (s.workspace.folders ?? []).filter((x) => x.id !== id)
+      s.trashedFolders = [...(s.trashedFolders ?? []), f]
+      s.trash = [{ kind: 'folder', id, title: f.name, deletedAt: new Date().toISOString(), deletedBy: 'me' }, ...(s.trash ?? [])]
+    })
+    emit({ kind: 'refresh' })
+  },
+
+  async moveToFolder(items, folderId) {
+    update((s) => {
+      for (const it of items) {
+        const x = it.kind === 'note' ? s.workspace?.notes.find((n) => n.id === it.id) : s.workspace?.documents.find((d) => d.id === it.id)
+        if (x) x.folderId = folderId
+      }
+    })
+    emit({ kind: 'refresh' })
   },
 
   async removeNote(id) {

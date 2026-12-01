@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect, useRef, useState, type DragEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type DragEvent, type HTMLAttributes } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
-import { Modal } from '../components/Modal'
+import { Modal, usePhone } from '../components/Modal'
 import { PdfView } from '../components/PdfView'
 import { useToast } from '../components/Toast'
 import { useStore, useWorkspace } from '../lib/store'
-import type { DocumentItem, Note, NoteKind } from '../lib/types'
+import type { DocumentItem, Folder, FolderColor, Note, NoteKind } from '../lib/types'
+import { FOLDER_COLORS, FOLDER_COLOR_ORDER, folderTree } from '../lib/folders'
 import { NOTE_KINDS, NOTE_KIND_ORDER } from '../lib/noteKinds'
 import { templateTitle } from '../lib/noteTemplates'
 
@@ -88,6 +89,10 @@ export function Documents() {
   const [dragging, setDragging] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const depth = useRef(0)
+  const phone = usePhone()
+  const [folderDialog, setFolderDialog] = useState<{ edit?: Folder; parentId: string | null; then?: (f: Folder) => void } | null>(null)
+  const [moving, setMoving] = useState<{ kind: 'note' | 'document'; id: string; title: string; folderId: string | null } | null>(null)
+  const [dropOn, setDropOn] = useState<string | null>(null)
 
   const q = query.trim().toLowerCase()
   const [params, setParams] = useSearchParams()
@@ -100,10 +105,34 @@ export function Documents() {
       else next.delete('note')
       return next
     }, { replace: true })
-  const notes = ws.notes.filter((n) => (type === 'all' || type === n.kind) && (!q || n.title.toLowerCase().includes(q) || n.preview.toLowerCase().includes(q)))
-  const pinned = notes.filter((n) => n.pinned)
+  // Dossiers : ?dossier=… ouvre un dossier. Une recherche porte sur tout le projet.
+  const folders = ws.folders ?? []
+  const hasFolders = ws.folders != null
+  const tree = folderTree(folders)
+  const folderParam = params.get('dossier')
+  const folder = folders.find((f) => f.id === folderParam) ?? null
+  const scope = folder?.id ?? null
+  const inScope = (x: Note | DocumentItem) => !!q || !hasFolders || tree.where(x) === scope
+  const setFolder = (id: string | null) => {
+    setType('all')
+    setFilter('all')
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (id) next.set('dossier', id)
+      else next.delete('dossier')
+      return next
+    })
+  }
+  const subFolders = q ? folders.filter((f) => f.name.toLowerCase().includes(q)) : tree.childrenOf(scope)
+  const countIn = (id: string) => ws.notes.filter((n) => tree.where(n) === id).length + ws.documents.filter((d) => tree.where(d) === id).length
+  const here = (x: Note | DocumentItem) => !hasFolders || !folder || tree.where(x) === folder.id
+  const kindCounts = NOTE_KIND_ORDER.map((k) => ({ k, n: ws.notes.filter((x) => x.kind === k && here(x)).length })).filter((x) => x.n > 0)
+  const filesHere = ws.documents.filter(here).length
+  const notes = ws.notes.filter((n) => inScope(n) && (type === 'all' || type === n.kind) && (!q || n.title.toLowerCase().includes(q) || n.preview.toLowerCase().includes(q)))
+  // À la racine, les épinglés de tous les dossiers restent en haut.
+  const pinned = (scope || q ? notes : ws.notes.filter((n) => type === 'all' || type === n.kind)).filter((n) => n.pinned)
   const rest = notes.filter((n) => !n.pinned)
-  const kindCounts = NOTE_KIND_ORDER.map((k) => ({ k, n: ws.notes.filter((x) => x.kind === k).length })).filter((x) => x.n > 0)
+
   const showNotes = type !== 'files'
   const showFiles = type === 'all' || type === 'files'
 
@@ -124,7 +153,7 @@ export function Documents() {
 
   async function newNote(kind: NoteKind = 'page') {
     try {
-      const n = await backend.createNote(templateTitle(kind), kind)
+      const n = await backend.createNote(templateTitle(kind), kind, scope)
       await reload()
       setCreating(false)
       setParams((p) => {
@@ -138,8 +167,9 @@ export function Documents() {
     }
   }
 
-  const docs = ws.documents.filter((d) => (filter === 'all' || kindOf(d) === filter) && (!q || d.name.toLowerCase().includes(q)))
-  const counts = Object.fromEntries(FILTERS.map((f) => [f.id, f.id === 'all' ? ws.documents.length : ws.documents.filter((d) => kindOf(d) === f.id).length]))
+  const scoped = ws.documents.filter(inScope)
+  const docs = scoped.filter((d) => (filter === 'all' || kindOf(d) === filter) && (!q || d.name.toLowerCase().includes(q)))
+  const counts = Object.fromEntries(FILTERS.map((f) => [f.id, f.id === 'all' ? scoped.length : scoped.filter((d) => kindOf(d) === f.id).length]))
   const current = open ? docs.find((d) => d.id === open) ?? ws.documents.find((d) => d.id === open) ?? null : null
 
   async function upload(files: FileList | File[]) {
@@ -153,7 +183,7 @@ export function Documents() {
       const key = Math.random()
       setUploading((u) => [...u, { key, name: f.name }])
       try {
-        await backend.uploadDocument(f)
+        await backend.uploadDocument(f, scope)
       } catch (err) {
         toast(err instanceof Error ? err.message : `Envoi de ${f.name} impossible`)
       } finally {
@@ -173,6 +203,59 @@ export function Documents() {
       toast(err instanceof Error ? err.message : 'Action impossible')
     }
   }
+
+  async function moveTo(items: { kind: 'note' | 'document'; id: string }[], to: string | null, quiet = false) {
+    try {
+      await backend.moveToFolder(items, to)
+      await reload()
+      if (!quiet) {
+        const f = folders.find((x) => x.id === to)
+        toast(f ? `Rangé dans ${f.name}` : 'Sorti du dossier')
+      }
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Déplacement impossible')
+    }
+  }
+
+  async function removeFolder(f: Folder) {
+    try {
+      await backend.removeFolder(f.id)
+      if (scope === f.id) setFolder(tree.parentOf(f))
+      await reload()
+      toast('Dossier mis à la corbeille', { label: 'Annuler', run: async () => { await backend.restoreItem('folder', f.id); await reload() } })
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Suppression impossible')
+    }
+  }
+
+  // Glisser un document sur un dossier (ordinateur seulement).
+  const DRAG = 'application/x-kollab-item'
+  const dragItem = (kind: 'note' | 'document', id: string) =>
+    canWrite && hasFolders && !phone
+      ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(DRAG, `${kind}:${id}`); e.dataTransfer.effectAllowed = 'move' }, onDragEnd: () => setDropOn(null) }
+      : {}
+  const dropTarget = (id: string | null) =>
+    canWrite && hasFolders && !phone
+      ? {
+          onDragOver: (e: DragEvent) => {
+            if (!e.dataTransfer.types.includes(DRAG)) return
+            e.preventDefault()
+            e.stopPropagation()
+            setDropOn(id ?? 'root')
+          },
+          onDragLeave: () => setDropOn((d) => (d === (id ?? 'root') ? null : d)),
+          onDrop: (e: DragEvent) => {
+            const raw = e.dataTransfer.getData(DRAG)
+            if (!raw) return
+            e.preventDefault()
+            e.stopPropagation()
+            setDropOn(null)
+            const [kind, itemId] = raw.split(':') as ['note' | 'document', string]
+            void moveTo([{ kind, id: itemId }], id)
+          },
+        }
+      : {}
+  const askMove = (kind: 'note' | 'document', id: string, title: string, folderId: string | null) => setMoving({ kind, id, title, folderId })
 
   async function remove(d: DocumentItem) {
     setOpen(null)
@@ -208,13 +291,45 @@ export function Documents() {
 
   return (
     <div className={`page docs-page${dragging ? ' is-dragging' : ''}`} {...dragProps}>
+      {folder && (
+        <nav className="fd-crumb" aria-label="Dossiers">
+          <button type="button" className={dropOn === 'root' ? 'drop' : ''} onClick={() => setFolder(null)} {...dropTarget(null)}>Documents</button>
+          {tree.path(folder.id).map((f) => (
+            <span key={f.id}>
+              <span aria-hidden="true">›</span>
+              {f.id === folder.id ? <b>{f.name}</b> : <button type="button" className={dropOn === f.id ? 'drop' : ''} onClick={() => setFolder(f.id)} {...dropTarget(f.id)}>{f.name}</button>}
+            </span>
+          ))}
+        </nav>
+      )}
       <div className="page-head">
-        <div>
-          <h1>Documents</h1>
-          <p className="muted" style={{ margin: '2px 0 0' }}>{ws.notes.length} document{ws.notes.length > 1 ? 's' : ''} · {ws.documents.length} fichier{ws.documents.length > 1 ? 's' : ''}</p>
-        </div>
+        {folder ? (
+          <div className="fd-title">
+            <FolderMark color={folder.color} />
+            <div>
+              <h1>{folder.name}</h1>
+              <p className="muted" style={{ margin: '2px 0 0' }}>{countLabel(tree.childrenOf(folder.id).length, countIn(folder.id))}</p>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h1>Documents</h1>
+            <p className="muted" style={{ margin: '2px 0 0' }}>{hasFolders && folders.length ? `${folders.length} dossier${folders.length > 1 ? 's' : ''} · ` : ''}{ws.notes.length} document{ws.notes.length > 1 ? 's' : ''} · {ws.documents.length} fichier{ws.documents.length > 1 ? 's' : ''}</p>
+          </div>
+        )}
         {canWrite && (
           <div className="actions">
+            {folder && (
+              <>
+                <button className="btn soft" onClick={() => setFolderDialog({ edit: folder, parentId: tree.parentOf(folder) })}><Icon name="edit" size={18} /> <span className="hide-phone">Renommer</span><span className="show-phone">Renommer</span></button>
+                <button className="btn soft icon-only" aria-label="Mettre le dossier à la corbeille" title="Mettre le dossier à la corbeille" onClick={() => void removeFolder(folder)}><Icon name="trash" size={18} /></button>
+              </>
+            )}
+            {!folder && hasFolders && !phone && (
+              <button className="btn soft" onClick={() => setFolderDialog({ parentId: null })}>
+                <Icon name="folder" size={18} /> Nouveau dossier
+              </button>
+            )}
             <button className="btn soft" onClick={() => input.current?.click()}>
               <Icon name="upload" size={18} /> Ajouter un fichier
             </button>
@@ -226,16 +341,32 @@ export function Documents() {
         <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload(e.target.files); e.target.value = '' }} />
       </div>
 
+      {hasFolders && (subFolders.length > 0 || (canWrite && !q)) && (
+        <section className="notes-section">
+          {!folder && <h2 className="docs-sec">Dossiers</h2>}
+          <div className="fd-grid">
+            {subFolders.map((f) => (
+              <FolderTile key={f.id} folder={f} count={countIn(f.id)} subs={tree.childrenOf(f.id).length} drop={dropOn === f.id} onOpen={() => setFolder(f.id)} {...dropTarget(f.id)} />
+            ))}
+            {canWrite && !q && (
+              <button type="button" className="fd-tile fd-new" onClick={() => setFolderDialog({ parentId: scope })}>
+                <span className="fd-body"><b>+ {folder ? 'Sous-dossier' : 'Nouveau dossier'}</b><span>Nom et couleur</span></span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       <div className="docs-tools">
         <div className="chips" role="radiogroup" aria-label="Type">
-          <button type="button" role="radio" aria-checked={type === 'all'} className="chip" onClick={() => setType('all')}>Tout <span className="chip-n">{ws.notes.length + ws.documents.length}</span></button>
+          <button type="button" role="radio" aria-checked={type === 'all'} className="chip" onClick={() => setType('all')}>Tout <span className="chip-n">{folder ? countIn(folder.id) : ws.notes.length + ws.documents.length}</span></button>
           {kindCounts.map(({ k, n }) => (
             <button key={k} type="button" role="radio" aria-checked={type === k} className="chip nk-chip" style={{ ['--nk' as string]: NOTE_KINDS[k].color }} onClick={() => setType(type === k ? 'all' : k)}>
               <i aria-hidden="true" />{NOTE_KINDS[k].plural} <span className="chip-n">{n}</span>
             </button>
           ))}
-          {ws.documents.length > 0 && (
-            <button type="button" role="radio" aria-checked={type === 'files'} className="chip" onClick={() => setType(type === 'files' ? 'all' : 'files')}>Fichiers <span className="chip-n">{ws.documents.length}</span></button>
+          {filesHere > 0 && (
+            <button type="button" role="radio" aria-checked={type === 'files'} className="chip" onClick={() => setType(type === 'files' ? 'all' : 'files')}>Fichiers <span className="chip-n">{filesHere}</span></button>
           )}
         </div>
         <label className="search">
@@ -248,17 +379,20 @@ export function Documents() {
         <section className="notes-section">
           <h2 className="docs-sec">Épinglés</h2>
           <div className="nk-grid">
-            {pinned.map((n) => <NoteCard key={n.id} note={n} canWrite={canWrite} onOpen={() => setNote(n.id)} onPin={() => void togglePin(n)} />)}
+            {pinned.map((n) => <NoteCard key={n.id} note={n} canWrite={canWrite} drag={dragItem('note', n.id)} onOpen={() => setNote(n.id)} onPin={() => void togglePin(n)} />)}
           </div>
         </section>
       )}
 
       {showNotes && (
         <section className="notes-section">
-          <h2 className="docs-sec">{pinned.length ? 'Les autres' : 'Écrits ensemble'}</h2>
+          <h2 className="docs-sec">{hasFolders && !folder && !q && folders.length ? 'Pas encore rangés' : pinned.length ? 'Les autres' : 'Écrits ensemble'}</h2>
           {rest.length === 0 && !canWrite && <p className="hint">{q || type !== 'all' ? 'Aucun document ne correspond.' : 'Aucun document pour le moment.'}</p>}
           <div className="nk-list">
-            {rest.map((n) => <NoteRow key={n.id} note={n} canWrite={canWrite} onOpen={() => setNote(n.id)} onPin={() => void togglePin(n)} />)}
+            {rest.map((n) => (
+              <NoteRow key={n.id} note={n} canWrite={canWrite} drag={dragItem('note', n.id)} folder={q || !folder ? folders.find((f) => f.id === tree.where(n)) : undefined} onOpen={() => setNote(n.id)} onPin={() => void togglePin(n)}
+                onMove={hasFolders ? () => askMove('note', n.id, n.title, tree.where(n)) : undefined} />
+            ))}
             {canWrite && (
               <button className="nk-row nk-add" onClick={() => setCreating(true)}>
                 <span className="invite-plus"><Icon name="plus" size={18} /></span>
@@ -287,7 +421,14 @@ export function Documents() {
         </div>
       )}
 
-      {!showFiles ? null : ws.documents.length === 0 ? (
+      {!showFiles ? null : scoped.length === 0 && (folder || (hasFolders && ws.documents.length > 0)) ? (
+        canWrite ? (
+          <button className="doc-card doc-add fd-doc-add" onClick={() => input.current?.click()}>
+            <span className="invite-plus"><Icon name="plus" size={22} /></span>
+            <strong>Ajouter un fichier{folder ? ' ici' : ''}</strong>
+          </button>
+        ) : <p className="hint">Aucun fichier ici.</p>
+      ) : ws.documents.length === 0 ? (
         <button className="docs-empty" onClick={() => canWrite && input.current?.click()} disabled={!canWrite}>
           <span className="docs-empty-stack" aria-hidden="true">
             <span className="kind-pdf">PDF</span>
@@ -302,7 +443,7 @@ export function Documents() {
       ) : (
         <div className="docs-grid">
           {docs.map((d) => (
-            <DocCard key={d.id} doc={d} onOpen={() => setOpen(d.id)} />
+            <DocCard key={d.id} doc={d} drag={dragItem('document', d.id)} onOpen={() => setOpen(d.id)} onMove={canWrite && hasFolders ? () => askMove('document', d.id, d.name, tree.where(d)) : undefined} />
           ))}
           {canWrite && (
             <button className="doc-card doc-add" onClick={() => input.current?.click()}>
@@ -329,6 +470,7 @@ export function Documents() {
           onClose={() => setOpen(null)}
           onRename={() => setRenaming(current)}
           onRemove={() => void remove(current)}
+          onMove={hasFolders ? () => { setOpen(null); askMove('document', current.id, current.name, tree.where(current)) } : undefined}
         />
       )}
 
@@ -341,6 +483,45 @@ export function Documents() {
             return next
           }, { replace: true })} />
         </Suspense>
+      )}
+
+      {folderDialog && (
+        <FolderDialog
+          edit={folderDialog.edit}
+          onClose={() => setFolderDialog(null)}
+          onSave={async (name, color) => {
+            if (folderDialog.edit) {
+              await backend.updateFolder(folderDialog.edit.id, { name, color })
+              await reload()
+              setFolderDialog(null)
+              toast('Dossier modifié')
+              return
+            }
+            const f = await backend.createFolder(name, color, folderDialog.parentId)
+            await reload()
+            setFolderDialog(null)
+            if (folderDialog.then) folderDialog.then(f)
+            else toast('Dossier créé')
+          }}
+        />
+      )}
+
+      {moving && (
+        <MoveDialog
+          title={moving.title}
+          current={moving.folderId}
+          list={tree.flat()}
+          onClose={() => setMoving(null)}
+          onNew={() => {
+            const item = moving
+            setMoving(null)
+            setFolderDialog({ parentId: null, then: (f) => void moveTo([{ kind: item.kind, id: item.id }], f.id) })
+          }}
+          onMove={async (to) => {
+            await moveTo([{ kind: moving.kind, id: moving.id }], to)
+            setMoving(null)
+          }}
+        />
       )}
 
       {creating && <NewNoteDialog onPick={(k) => void newNote(k)} onClose={() => setCreating(false)} />}
@@ -382,11 +563,13 @@ function PinButton({ note, onPin }: { note: Note; onPin: () => void }) {
 }
 
 /** Document épinglé : grande carte avec un bandeau de la couleur de son type. */
-function NoteCard({ note, canWrite, onOpen, onPin }: { note: Note; canWrite: boolean; onOpen: () => void; onPin: () => void }) {
+type DragProps = Partial<Pick<HTMLAttributes<HTMLElement>, 'draggable' | 'onDragStart' | 'onDragEnd'>>
+
+function NoteCard({ note, canWrite, drag, onOpen, onPin }: { note: Note; canWrite: boolean; drag?: DragProps; onOpen: () => void; onPin: () => void }) {
   const k = NOTE_KINDS[note.kind]
   const lines = note.preview.split('\n').filter(Boolean).slice(0, 3)
   return (
-    <button className="nk-card appear" style={{ ['--nk' as string]: k.color }} onClick={onOpen}>
+    <button className="nk-card appear" style={{ ['--nk' as string]: k.color }} onClick={onOpen} {...drag}>
       <span className="nk-band">
         <small>{k.label}</small>
         <b title={note.title}>{note.title}</b>
@@ -401,18 +584,21 @@ function NoteCard({ note, canWrite, onOpen, onPin }: { note: Note; canWrite: boo
 }
 
 /** Document dans la liste : trait de couleur, titre, type, dernière modification. */
-function NoteRow({ note, canWrite, onOpen, onPin }: { note: Note; canWrite: boolean; onOpen: () => void; onPin: () => void }) {
+function NoteRow({ note, canWrite, drag, folder, onOpen, onPin, onMove }: { note: Note; canWrite: boolean; drag?: DragProps; folder?: Folder; onOpen: () => void; onPin: () => void; onMove?: () => void }) {
   const k = NOTE_KINDS[note.kind]
   return (
-    <button className="nk-row appear" style={{ ['--nk' as string]: k.color }} onClick={onOpen}>
+    <button className="nk-row appear" style={{ ['--nk' as string]: k.color }} onClick={onOpen} {...drag}>
       <i className="nk-bar" aria-hidden="true" />
       <span className="nk-row-main">
         <b>{note.title}</b>
         <span className="nk-row-sub">{note.preview.split('\n').find((l) => l.trim() && l.trim() !== note.title) ?? ''}</span>
       </span>
-      <span className="nk-kind">{k.label}</span>
+      <span className="nk-kind">{folder ? <span className="fd-badge" style={{ ['--fc' as string]: FOLDER_COLORS[folder.color].hex }}>{folder.name}</span> : k.label}</span>
       <NoteMeta note={note} />
-      {canWrite && <PinButton note={note} onPin={onPin} />}
+      <span className="nk-acts">
+        {canWrite && onMove && <MoveButton onMove={onMove} />}
+        {canWrite && <PinButton note={note} onPin={onPin} />}
+      </span>
     </button>
   )
 }
@@ -449,14 +635,123 @@ function NewNoteDialog({ onPick, onClose }: { onPick: (k: NoteKind) => void; onC
   )
 }
 
-function DocCard({ doc, onOpen }: { doc: DocumentItem; onOpen: () => void }) {
+function MoveButton({ onMove, light = false }: { onMove: () => void; light?: boolean }) {
+  return (
+    <span role="button" tabIndex={0} className={`nk-pin fd-move${light ? ' light' : ''}`} title="Déplacer vers un dossier" aria-label="Déplacer vers un dossier"
+      onClick={(e) => { e.stopPropagation(); onMove() }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onMove() } }}>
+      <Icon name="folder" size={16} />
+    </span>
+  )
+}
+
+function countLabel(subs: number, items: number) {
+  const parts = []
+  if (subs) parts.push(`${subs} sous-dossier${subs > 1 ? 's' : ''}`)
+  parts.push(items ? `${items} élément${items > 1 ? 's' : ''}` : 'Vide')
+  return parts.join(' · ')
+}
+
+/** Petit dossier en aplat, à côté d'un titre. */
+function FolderMark({ color }: { color: FolderColor }) {
+  return <span className="fd-mark" style={{ ['--fc' as string]: FOLDER_COLORS[color].hex }} aria-hidden="true" />
+}
+
+/** Tuile de dossier : aplat de couleur avec son onglet. */
+function FolderTile({ folder, count, subs, drop, onOpen, ...dropProps }: { folder: Folder; count: number; subs: number; drop: boolean; onOpen: () => void } & Partial<Pick<HTMLAttributes<HTMLElement>, 'onDragOver' | 'onDragLeave' | 'onDrop'>>) {
+  return (
+    <button type="button" className={`fd-tile appear${drop ? ' drop' : ''}`} style={{ ['--fc' as string]: FOLDER_COLORS[folder.color].hex }} onClick={onOpen} {...dropProps}>
+      <span className="fd-body">
+        <b title={folder.name}>{folder.name}</b>
+        <span>{countLabel(subs, count)}</span>
+      </span>
+    </button>
+  )
+}
+
+/** Fenêtre au centre : nom et couleur du dossier. */
+function FolderDialog({ edit, onClose, onSave }: { edit?: Folder; onClose: () => void; onSave: (name: string, color: FolderColor) => Promise<void> }) {
+  const [name, setName] = useState(edit?.name ?? '')
+  const [color, setColor] = useState<FolderColor>(edit?.color ?? 'indigo')
+  const [busy, setBusy] = useState(false)
+  const toast = useToast()
+  const ok = name.trim().length > 0 && (!edit || name.trim() !== edit.name || color !== edit.color)
+  async function save() {
+    if (!ok || busy) return
+    setBusy(true)
+    try {
+      await onSave(name.trim(), color)
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Enregistrement impossible')
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal
+      title={edit ? 'Modifier le dossier' : 'Nouveau dossier'}
+      onClose={onClose}
+      footer={<><button className="btn soft" onClick={onClose}>Annuler</button><button className="btn" disabled={!ok || busy} onClick={() => void save()}>{edit ? 'Enregistrer' : 'Créer le dossier'}</button></>}
+    >
+      <div className="fd-form">
+        <div className="fd-tile fd-preview" style={{ ['--fc' as string]: FOLDER_COLORS[color].hex }} aria-hidden="true">
+          <span className="fd-body"><b>{name.trim() || 'Nom du dossier'}</b><span>{edit ? '' : 'Vide'}</span></span>
+        </div>
+        <div className="fd-fields">
+          <input className="input" autoFocus value={name} maxLength={80} placeholder="Client Dupont, Sprint 3…" aria-label="Nom du dossier" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void save()} />
+          <div className="fd-swatches" role="radiogroup" aria-label="Couleur">
+            {FOLDER_COLOR_ORDER.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={FOLDER_COLORS[c].label} title={FOLDER_COLORS[c].label} className={`fd-sw${color === c ? ' on' : ''}`} style={{ ['--fc' as string]: FOLDER_COLORS[c].hex }} onClick={() => setColor(c)} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+/** Fenêtre au centre : choisir le dossier où ranger un document. */
+function MoveDialog({ title, current, list, onClose, onNew, onMove }: {
+  title: string
+  current: string | null
+  list: { folder: Folder; depth: number }[]
+  onClose: () => void
+  onNew: () => void
+  onMove: (to: string | null) => Promise<void>
+}) {
+  const [to, setTo] = useState<string | null>(current)
+  const [busy, setBusy] = useState(false)
+  return (
+    <Modal
+      title={`Déplacer « ${title.length > 40 ? `${title.slice(0, 40)}…` : title} »`}
+      onClose={onClose}
+      footer={<>
+        <button className="btn soft" onClick={onNew}><Icon name="plus" size={16} /> <span className="hide-phone">Nouveau dossier</span><span className="show-phone">Dossier</span></button>
+        <button className="btn" disabled={busy || to === current} onClick={() => { setBusy(true); void onMove(to).finally(() => setBusy(false)) }}>Déplacer ici</button>
+      </>}
+    >
+      <div className="fd-pick" role="radiogroup" aria-label="Dossier">
+        <button type="button" role="radio" aria-checked={to === null} className={`fd-opt${to === null ? ' on' : ''}`} onClick={() => setTo(null)} onDoubleClick={() => void onMove(null)}>
+          <span className="fd-mark none" aria-hidden="true" />Aucun dossier
+        </button>
+        {list.map(({ folder, depth }) => (
+          <button key={folder.id} type="button" role="radio" aria-checked={to === folder.id} className={`fd-opt${to === folder.id ? ' on' : ''}`} style={{ paddingLeft: 12 + depth * 22 }} onClick={() => setTo(folder.id)} onDoubleClick={() => void onMove(folder.id)}>
+            <FolderMark color={folder.color} />{folder.name}{folder.id === current && <small>ici</small>}
+          </button>
+        ))}
+        {list.length === 0 && <p className="hint" style={{ margin: '4px 2px' }}>Aucun dossier pour l'instant.</p>}
+      </div>
+    </Modal>
+  )
+}
+
+function DocCard({ doc, drag, onOpen, onMove }: { doc: DocumentItem; drag?: DragProps; onOpen: () => void; onMove?: () => void }) {
   const ws = useWorkspace()
   const kind = kindOf(doc)
   const { url } = useDocUrl(kind === 'image' ? doc : null)
   const who = ws.members.find((m) => m.id === doc.uploadedBy)
   return (
-    <button className={`doc-card appear kind-${kind}`} onClick={onOpen}>
+    <button className={`doc-card appear kind-${kind}`} onClick={onOpen} {...drag}>
       <span className="doc-preview">
+        {onMove && <MoveButton onMove={onMove} light />}
         {kind === 'image' && url ? (
           <img src={url} alt="" loading="lazy" />
         ) : kind === 'pdf' ? (
@@ -477,7 +772,7 @@ function DocCard({ doc, onOpen }: { doc: DocumentItem; onOpen: () => void }) {
 }
 
 /** Lecture plein écran ; flèches pour passer d'un fichier à l'autre. */
-function Viewer({ doc, list, canWrite, onNavigate, onClose, onRename, onRemove }: {
+function Viewer({ doc, list, canWrite, onNavigate, onClose, onRename, onRemove, onMove }: {
   doc: DocumentItem
   list: DocumentItem[]
   canWrite: boolean
@@ -485,6 +780,7 @@ function Viewer({ doc, list, canWrite, onNavigate, onClose, onRename, onRemove }
   onClose: () => void
   onRename: () => void
   onRemove: () => void
+  onMove?: () => void
 }) {
   const ws = useWorkspace()
   const kind = kindOf(doc)
@@ -526,6 +822,7 @@ function Viewer({ doc, list, canWrite, onNavigate, onClose, onRename, onRemove }
         </div>
         <div className="viewer-actions">
           {canWrite && <button className="viewer-btn" onClick={onRename}>Renommer</button>}
+          {canWrite && onMove && <button className="viewer-btn" onClick={onMove}><Icon name="folder" size={18} /><span>Déplacer</span></button>}
           {url && <a className="viewer-btn" href={url} download={doc.name} target="_blank" rel="noreferrer"><Icon name="download" size={18} /><span>Télécharger</span></a>}
           {canWrite && <button className="viewer-btn icon" aria-label="Mettre à la corbeille" title="Mettre à la corbeille" onClick={onRemove}><Icon name="trash" size={18} /></button>}
           <button className="viewer-btn icon" aria-label="Fermer" onClick={onClose}><Icon name="close" size={20} /></button>

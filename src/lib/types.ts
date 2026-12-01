@@ -314,6 +314,21 @@ export interface DocumentItem {
   path: string
   uploadedBy: string | null
   createdAt: string
+  /** Dossier où il est rangé (null : pas rangé). */
+  folderId?: string | null
+}
+
+export type FolderColor = 'indigo' | 'corail' | 'bleu' | 'vert' | 'jaune' | 'rose' | 'violet' | 'gris'
+
+/** Dossier pour ranger documents et fichiers, partagé avec l'équipe. */
+export interface Folder {
+  id: string
+  name: string
+  color: FolderColor
+  /** Dossier parent (null : à la racine). */
+  parentId: string | null
+  createdBy: string | null
+  createdAt: string
 }
 
 /** Document texte écrit à plusieurs (contenu chargé à l'ouverture). */
@@ -326,6 +341,8 @@ export interface Note {
   kind: NoteKind
   /** Épinglé pour toute l'équipe. */
   pinned: boolean
+  /** Dossier où il est rangé (null : pas rangé). */
+  folderId?: string | null
   preview: string
   createdBy: string | null
   updatedBy: string | null

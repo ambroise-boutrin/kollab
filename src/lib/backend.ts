@@ -1,4 +1,4 @@
-import type { Billing, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
+import type { Billing, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
   id: string
@@ -9,7 +9,7 @@ export interface User {
 }
 
 export interface TrashItem {
-  kind: 'task' | 'link' | 'document' | 'note' | 'channel'
+  kind: 'task' | 'link' | 'document' | 'note' | 'channel' | 'folder'
   id: string
   title: string
   deletedAt: string
@@ -41,6 +41,8 @@ export interface Workspace {
   sprints: Sprint[]
   /** Documents texte (sans leur contenu). */
   notes: Note[]
+  /** Dossiers des documents (null si la base ne les connaît pas encore). */
+  folders?: Folder[] | null
 }
 
 /** Un projet (groupe) dont l'utilisateur est membre, pour le sélecteur. */
@@ -209,7 +211,7 @@ export interface Backend {
 
   createSprint(sprint: Omit<Sprint, 'id' | 'closedAt'>): Promise<Sprint>
 
-  createNote(title: string, kind?: NoteKind): Promise<Note>
+  createNote(title: string, kind?: NoteKind, folderId?: string | null): Promise<Note>
   /** Contenu Yjs du document, encodé en base64 ('' si vide). */
   loadNote(id: string): Promise<string>
   saveNote(id: string, patch: { ystate?: string; preview?: string; title?: string; kind?: NoteKind; pinned?: boolean }): Promise<void>
@@ -223,7 +225,13 @@ export interface Backend {
   updateSprint(id: string, patch: Partial<Omit<Sprint, 'id'>>): Promise<void>
 
   /** Envoie un fichier dans l'espace documents du projet. */
-  uploadDocument(file: File): Promise<DocumentItem>
+  uploadDocument(file: File, folderId?: string | null): Promise<DocumentItem>
+  createFolder(name: string, color: FolderColor, parentId?: string | null): Promise<Folder>
+  updateFolder(id: string, patch: { name?: string; color?: FolderColor; parentId?: string | null }): Promise<void>
+  /** Met le dossier à la corbeille : son contenu redevient « pas rangé ». */
+  removeFolder(id: string): Promise<void>
+  /** Range des documents et fichiers dans un dossier (null : les sortir). */
+  moveToFolder(items: { kind: 'note' | 'document'; id: string }[], folderId: string | null): Promise<void>
   /** Adresse temporaire pour afficher ou télécharger le fichier. */
   documentUrl(doc: DocumentItem): Promise<string>
   renameDocument(id: string, name: string): Promise<void>
