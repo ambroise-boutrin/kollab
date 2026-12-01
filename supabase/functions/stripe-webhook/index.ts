@@ -5,7 +5,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 import Stripe from 'npm:stripe@17.7.0'
 import { appUrl, sendEmail } from '../_shared/email.ts'
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '')
+// Clé absente : Stripe refuse une chaîne vide et la fonction ne démarrerait pas du tout.
+const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || 'sk_non_configuree')
 const crypto = Stripe.createSubtleCryptoProvider()
 const GRACE_DAYS = 7
 
