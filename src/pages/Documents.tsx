@@ -75,7 +75,8 @@ function useDocUrl(doc: DocumentItem | null) {
 /** Espace documents : déposer, retrouver et lire les fichiers du projet. */
 export function Documents() {
   const ws = useWorkspace()
-  const { backend, user, reload } = useStore()
+  const store = useStore()
+  const { backend, user, reload } = store
   const toast = useToast()
   const me = ws.members.find((m) => m.id === user?.id) ?? (backend.mode === 'demo' ? ws.members[0] : undefined)
   const canWrite = me?.role !== 'guest'
@@ -205,15 +206,13 @@ export function Documents() {
   }
 
   async function moveTo(items: { kind: 'note' | 'document'; id: string }[], to: string | null, quiet = false) {
+    const f = folders.find((x) => x.id === to)
+    const done = store.moveToFolder(items, to)
+    if (!quiet) toast(f ? `Rangé dans ${f.name}` : 'Sorti du dossier')
     try {
-      await backend.moveToFolder(items, to)
-      await reload()
-      if (!quiet) {
-        const f = folders.find((x) => x.id === to)
-        toast(f ? `Rangé dans ${f.name}` : 'Sorti du dossier')
-      }
+      await done
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Déplacement impossible')
+      toast(err instanceof Error ? `${err.message}. Remis à sa place.` : 'Déplacement impossible, remis à sa place.')
     }
   }
 
@@ -518,8 +517,8 @@ export function Documents() {
             setFolderDialog({ parentId: null, then: (f) => void moveTo([{ kind: item.kind, id: item.id }], f.id) })
           }}
           onMove={async (to) => {
-            await moveTo([{ kind: moving.kind, id: moving.id }], to)
             setMoving(null)
+            void moveTo([{ kind: moving.kind, id: moving.id }], to)
           }}
         />
       )}
