@@ -22,6 +22,7 @@ import { TaskDrawer } from './TaskDrawer'
 import { usePhone } from '../components/Modal'
 import { DueBadge, PrChip } from '../components/TaskExtras'
 import { usePrState } from '../lib/prState'
+import { ImportDialog } from '../components/ImportDialog'
 
 function TaskCard({ task, onOpen, overlay = false }: { task: Task; onOpen?: () => void; overlay?: boolean }) {
   const { workspace, online } = useStore()
@@ -88,6 +89,15 @@ export function Board() {
   const mine = who === me
   const tasks = who ? all.filter((t) => t.assigneeIds.includes(who)) : all
   const openId = params.get('tache')
+  const canWrite = ws.members.find((m) => m.id === me)?.role !== 'guest'
+  const importing = params.get('importer') === '1' && canWrite
+  const setImporting = (on: boolean) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (on) next.set('importer', '1')
+      else next.delete('importer')
+      return next
+    }, { replace: true })
   const setOpenId = (id: string | null) =>
     setParams((p) => {
       const next = new URLSearchParams(p)
@@ -205,6 +215,7 @@ export function Board() {
               ))}
             </div>
           )}
+          {canWrite && <button className="btn soft" onClick={() => setImporting(true)}>Importer</button>}
           <button className="btn" data-tour="new-task" onClick={() => void add('todo')}>Nouvelle tâche</button>
         </div>
       </div>
@@ -229,6 +240,7 @@ export function Board() {
 
       {open && <TaskDrawer task={open} onClose={() => setOpenId(null)} />}
       {fresh && <TaskDrawer task={fresh} isNew onClose={() => setFresh(null)} />}
+      {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </div>
   )
 }

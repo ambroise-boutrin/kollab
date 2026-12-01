@@ -108,7 +108,7 @@ const fr = {
       { title: 'Export PDF', text: 'Sprints et documents, prêts à envoyer.' },
       { title: 'Écrire à plusieurs', text: 'Chacun voit le curseur des autres.' },
       { title: 'Résumé du lundi', text: 'Ta semaine par email.' },
-      { title: 'Recherche Ctrl+K', text: 'Tâches, messages et docs.' },
+      { title: 'Recherche Ctrl+K', text: 'Tâches, messages et docs, avec aperçu.' },
       { title: 'Corbeille', text: 'Rien n’est perdu pendant 30 jours.' },
       { title: 'Thèmes', text: 'Ta couleur, clair, sombre ou auto.' },
     ] as { title: string; text: string; soon?: boolean }[],
@@ -120,6 +120,9 @@ const fr = {
       { name: 'GitHub', text: 'Relire, approuver, fusionner. La tâche se ferme seule.', color: '#0F0F14' },
       { name: 'Discord', text: 'Tes salons reliés au chat, fichiers compris.', color: '#5865F2' },
       { name: 'Google', text: 'Connexion en un clic.', color: '#1F5FC4' },
+      { name: 'Trello', text: 'Ton tableau importé, colonnes et commentaires compris.', color: '#1868DB' },
+      { name: 'Notion', text: 'Tes bases deviennent des tâches, tes pages des documents.', color: '#191919' },
+      { name: 'Jira', text: 'Tes tickets importés depuis un simple CSV.', color: '#0C66E4' },
     ],
   },
   download: {
@@ -176,7 +179,7 @@ const fr = {
     kicker: 'Feuille de route',
     title: 'Ce qui arrive dans Kollab.',
     cols: [
-      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, export PDF', 'Accueil à ranger, hors ligne'] },
+      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, export PDF', 'Accueil à ranger, hors ligne', 'Import Trello, Notion et Jira'] },
       { when: 'Ensuite', color: 'k-bg-yellow', items: ['Documents en arbre, avec versions', 'Commentaires sur un passage'] },
       { when: 'Plus tard', color: 'k-bg-lilac', items: ['PDF annotés ensemble', 'Tableaux blancs'] },
     ],
@@ -193,6 +196,7 @@ const fr = {
       { q: 'Où sont stockées mes données ?', a: 'À Paris, chez Supabase. Chaque groupe ne voit que ses données.' },
       { q: 'Faut-il un compte GitHub ?', a: "Non. Google, Discord ou un email suffisent. GitHub sert seulement pour les PR." },
       { q: 'Et sans réseau ?', a: 'Tu continues. Tout part au retour du réseau.' },
+      { q: 'Je suis sur Trello, Notion ou Jira. Je dois tout refaire ?', a: 'Non. Exporte ton projet, dépose le fichier dans Tableau › Importer : tâches, colonnes, personnes et commentaires arrivent en 2 minutes.' },
       { q: 'Comment inviter mon équipe ?', a: "Page Groupe : crée un lien d'invitation, choisis le rôle, partage-le." },
     ],
   },
@@ -362,7 +366,7 @@ const en: Copy = {
       { title: 'PDF export', text: 'Sprints and documents, ready to send.' },
       { title: 'Write together', text: "Everyone sees each other's cursor." },
       { title: 'Monday summary', text: 'Your week by email.' },
-      { title: 'Ctrl+K search', text: 'Tasks, messages and docs.' },
+      { title: 'Ctrl+K search', text: 'Tasks, messages and docs, with preview.' },
       { title: 'Trash', text: 'Nothing is lost for 30 days.' },
       { title: 'Themes', text: 'Your color, light, dark or auto.' },
     ],
@@ -374,6 +378,9 @@ const en: Copy = {
       { name: 'GitHub', text: 'Review, approve, merge. The task closes on its own.', color: '#0F0F14' },
       { name: 'Discord', text: 'Your channels linked to the chat, files included.', color: '#5865F2' },
       { name: 'Google', text: 'One-click sign-in.', color: '#1F5FC4' },
+      { name: 'Trello', text: 'Your board imported, lists and comments included.', color: '#1868DB' },
+      { name: 'Notion', text: 'Databases become tasks, pages become documents.', color: '#191919' },
+      { name: 'Jira', text: 'Your tickets imported from a plain CSV.', color: '#0C66E4' },
     ],
   },
   download: {
@@ -430,7 +437,7 @@ const en: Copy = {
     kicker: 'Roadmap',
     title: "What's coming to Kollab.",
     cols: [
-      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, PDF export', 'Arrangeable home, offline mode'] },
+      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, PDF export', 'Arrangeable home, offline mode', 'Import from Trello, Notion and Jira'] },
       { when: 'Next', color: 'k-bg-yellow', items: ['Document tree, with versions', 'Comments on a passage'] },
       { when: 'Later', color: 'k-bg-lilac', items: ['PDFs annotated together', 'Whiteboards'] },
     ],
@@ -447,6 +454,7 @@ const en: Copy = {
       { q: 'Where is my data stored?', a: 'In Paris, with Supabase. Each group only sees its own data.' },
       { q: 'Do I need a GitHub account?', a: 'No. Google, Discord or an email works. GitHub is only for PRs.' },
       { q: 'What if I lose my connection?', a: 'Keep working. Everything syncs when you are back online.' },
+      { q: 'I use Trello, Notion or Jira. Do I start over?', a: 'No. Export your project and drop the file in Board › Import: tasks, lists, people and comments arrive in 2 minutes.' },
       { q: 'How do I invite my team?', a: 'Group page: create an invite link, pick a role, share it.' },
     ],
   },
@@ -557,6 +565,14 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.20': {
+    title: 'Find anything, act right away',
+    items: [
+      'Ctrl+K search now covers chat messages and the full text of documents',
+      'Preview on the right: change a status, take a task, call someone without leaving the search',
+      'On phone, a Search tab in the bottom bar with quick actions and your tasks',
+    ],
+  },
   '0.6.19': {
     title: 'Emails that arrive',
     items: [
