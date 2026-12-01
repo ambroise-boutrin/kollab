@@ -1,5 +1,6 @@
 import { newId, type Backend, type RoomEvent, type TrashItem, type GroupSetup, type LiveHandlers, type User, type Workspace } from './backend'
 import { guessNoteKind } from './noteKinds'
+import { demoAdmin } from './demoAdmin'
 import type { ActivityItem, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Folder, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
 
 /**
@@ -631,6 +632,13 @@ export const demoBackend: Backend = {
     return c
   },
 
+  async searchMessages(q, limit = 20) {
+    const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const term = fold(q.trim())
+    if (term.length < 2) return []
+    return read().messages.filter((m) => !m.deletedAt && fold(m.body).includes(term)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit)
+  },
+
   async listMessages(channelId) {
     return read().messages.filter((m) => m.channelId === channelId).map((m) => (m.deletedAt ? { ...m, body: '' } : m))
   },
@@ -982,6 +990,7 @@ export const demoBackend: Backend = {
   },
 
   push: null,
+  admin: demoAdmin,
 
   async notifyDiscord() {
     // Rien à envoyer en mode démo.

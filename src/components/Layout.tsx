@@ -25,20 +25,21 @@ import { StatusSheet, untilLabel } from './StatusSheet'
 import { ChatBubble, Dock, DockToggle } from './Dock'
 import { OfflineBar } from './OfflineBar'
 import { BillingProvider } from './Plans'
+import { usePlatformAdmin } from '../pages/Admin'
 
 const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
   { to: '/', label: 'Accueil', icon: 'home' },
   { to: '/tableau', label: 'Tableau', icon: 'board' },
   { to: '/sprints', label: 'Sprints', icon: 'sprint', more: true },
   { to: '/feuille-de-route', label: 'Feuille de route', icon: 'route', more: true },
-  { to: '/revues', label: 'Revues', icon: 'pr' },
+  { to: '/revues', label: 'Revues', icon: 'pr', more: true },
   { to: '/chat', label: 'Chat', icon: 'chat' },
   { to: '/documents', label: 'Documents', icon: 'doc', more: true },
   { to: '/equipe', label: 'Équipe', icon: 'group', more: true },
 ]
 
 /** Barre du bas sur téléphone, dans l'ordre de la maquette. */
-const TABS = ['/', '/tableau', '/chat', '/revues'].map((to) => NAV.find((n) => n.to === to)!)
+const TABS = ['/', '/tableau', '/chat'].map((to) => NAV.find((n) => n.to === to)!)
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
@@ -251,6 +252,7 @@ export function Layout() {
   const openNew = useCallback(() => setCreating('create'), [])
   const { pathname } = useLocation()
   const onHome = pathname === '/'
+  const platformAdmin = usePlatformAdmin()
   const myOpen = workspace?.tasks.filter((t) => t.assigneeIds.includes(user?.id ?? 'me') && t.status !== 'done').length ?? 0
 
   return (
@@ -273,6 +275,12 @@ export function Layout() {
               {n.to === '/tableau' && myOpen > 0 && <span className="badge" aria-label={`${myOpen} tâches pour toi`}>{myOpen}</span>}
             </NavLink>
           ))}
+          {platformAdmin && (
+            <NavLink to="/admin" className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
+              <Icon name="shield" size={18} />
+              Admin
+            </NavLink>
+          )}
         </div>
         <div className="sidebar-foot">
           <ProfileMenu />
@@ -312,8 +320,18 @@ export function Layout() {
       <CallLayer />
 
       <nav className="tabbar" aria-label="Navigation" data-tour="nav">
-        {TABS.map((n) => (
+        {TABS.slice(0, 2).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <Icon name={n.icon} size={22} />
+            {n.label}
+          </NavLink>
+        ))}
+        <button className="tab-search" onClick={openSearch}>
+          <Icon name="search" size={22} />
+          Chercher
+        </button>
+        {TABS.slice(2).map((n) => (
+          <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? 'active' : '')}>
             <Icon name={n.icon} size={22} />
             {n.label}
           </NavLink>
@@ -336,6 +354,12 @@ export function Layout() {
                   {n.label}
                 </NavLink>
               ))}
+              {platformAdmin && (
+                <NavLink to="/admin" onClick={close} className={({ isActive }) => `tab-more-item${isActive ? ' active' : ''}`}>
+                  <span><Icon name="shield" size={22} /></span>
+                  Admin
+                </NavLink>
+              )}
               <button className="tab-more-item" onClick={() => { close(); setAccount(true) }}>
                 <span><Icon name="user" size={22} /></span>
                 Mon compte

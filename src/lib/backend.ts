@@ -1,3 +1,4 @@
+import type { AdminApi } from './admin'
 import type { Billing, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
@@ -174,6 +175,8 @@ export interface Backend {
   addComment(taskId: string, body: string): Promise<TaskComment>
 
   listMessages(channelId: string): Promise<Message[]>
+  /** Recherche dans les messages du projet ouvert, du plus récent au plus ancien. */
+  searchMessages(q: string, limit?: number): Promise<Message[]>
   /** Envoie un message, avec ses pièces jointes éventuelles (25 Mo max chacune). */
   sendMessage(channelId: string, body: string, files?: File[]): Promise<Message>
   /** Adresses temporaires des pièces jointes, par emplacement. */
@@ -246,6 +249,8 @@ export interface Backend {
   watchNotifications(onNew: (n: AppNotification) => void): () => void
   /** Notifications sur cet appareil (Web Push) : null en démo. */
   push: PushApi | null
+  /** Espace admin de Kollab (les fonctions serveur refusent tout compte non admin). */
+  admin: AdminApi
 
   setDiscordWebhook(url: string | null): Promise<void>
   notifyDiscord(event: DiscordEvent): Promise<void>
