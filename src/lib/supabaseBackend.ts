@@ -925,6 +925,12 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return billingCall({ action: 'portal', groupId })
     },
 
+    async askUpgrade(reason) {
+      const { data, error } = await sb.rpc('ask_upgrade', { gid: groupId, reason })
+      if (error) throw new Error('Impossible de prévenir l’admin pour le moment')
+      return data as number
+    },
+
     async listTrash() {
       const { data, error } = await sb.rpc('list_trash', { gid: groupId })
       if (error) return null

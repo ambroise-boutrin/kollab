@@ -565,6 +565,14 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.25': {
+    title: 'Plans one click away',
+    items: [
+      '“Plan and billing” in your menu at the bottom left and in Cmd+K search',
+      'Stripe checkout: 30-day trial on Team, then automatic renewal',
+      'A quiet reminder when a Free plan limit gets in the way, and 3 days before the trial ends. Members can ping their admin',
+    ],
+  },
   '0.6.24': {
     title: 'File without waiting',
     items: [

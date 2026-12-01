@@ -9,6 +9,7 @@ import { KINDS, PRESENCE, STATUSES, presenceOf, type DocumentItem, type Member, 
 import { ago } from './ActivityFeed'
 import { Avatar } from './Avatar'
 import { Icon, type IconName } from './Icon'
+import { openPlans } from './Plans'
 
 type Kind = 'action' | 'page' | 'task' | 'note' | 'file' | 'person' | 'channel' | 'link' | 'message'
 type Item = {
@@ -189,6 +190,7 @@ export function CommandPalette() {
       { id: 'a-poker', kind: 'action', group: 'Actions', label: 'Lancer un poker planning', icon: 'cards', to: '/sprints?poker=1', words: 'estimer points scrum' },
       { id: 'a-import', kind: 'action', group: 'Actions', label: 'Importer depuis Trello, Notion ou Jira', icon: 'upload', to: '/tableau?importer=1', words: 'import trello notion jira csv json basculer' },
       { id: 'a-invite', kind: 'action', group: 'Actions', label: 'Inviter des membres', icon: 'user', run: () => window.dispatchEvent(new Event('kollab:invite')), words: 'ajouter equipe lien email' },
+      { id: 'a-plans', kind: 'action', group: 'Actions', label: 'Offre et paiement', icon: 'sparkle', run: openPlans, words: 'abonnement payer prix equipe fondateur stripe facture carte' },
       { id: 'p-home', kind: 'page', group: 'Pages', label: 'Accueil', icon: 'home', to: '/', words: 'accueil journee' },
       { id: 'p-board', kind: 'page', group: 'Pages', label: 'Tableau', icon: 'board', to: '/tableau', words: 'kanban' },
       { id: 'p-sprints', kind: 'page', group: 'Pages', label: 'Sprints', icon: 'sprint', to: '/sprints', words: 'backlog burndown velocite' },

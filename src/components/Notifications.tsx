@@ -5,6 +5,7 @@ import { useStore } from '../lib/store'
 import type { AppNotification } from '../lib/types'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
+import { openPlans } from './Plans'
 import { Popover } from './Popover'
 import { useToast } from './Toast'
 
@@ -65,6 +66,7 @@ export function NotificationBell() {
     close()
     if (n.kind === 'invited') return
     if (n.groupId && n.groupId !== workspace?.group.id && groups.some((g) => g.id === n.groupId)) await switchGroup(n.groupId)
+    if (n.kind === 'upgrade') return openPlans()
     if (n.link) navigate(n.link)
   }
 
@@ -118,7 +120,7 @@ export function NotificationBell() {
             {notifications.map((n) => (
               <div key={n.id} className={`notif${n.readAt ? '' : ' unread'}`}>
                 <button className="notif-main" onClick={() => void open(n, close)}>
-                  {actor(n) ? <Avatar member={actor(n)} size={30} /> : <span className="notif-icon"><Icon name={n.kind === 'invited' ? 'group' : n.kind === 'mention' ? 'chat' : 'board'} size={16} /></span>}
+                  {actor(n) ? <Avatar member={actor(n)} size={30} /> : <span className="notif-icon"><Icon name={n.kind === 'invited' ? 'group' : n.kind === 'mention' ? 'chat' : n.kind === 'upgrade' ? 'sparkle' : 'board'} size={16} /></span>}
                   <span className="pop-grow">
                     <strong>{n.title}</strong>
                     <span className="muted">{n.body}</span>
