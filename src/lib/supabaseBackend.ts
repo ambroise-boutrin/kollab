@@ -5,6 +5,7 @@ import type { Backend, RoomEvent, User, Workspace } from './backend'
 import { disablePush } from './push'
 import { CGU_VERSION } from './legal'
 import { guessNoteKind } from './noteKinds'
+import type { AdminGroup, AdminLogItem, AdminOverview, AdminUser } from './admin'
 import type { AppNotification, Attachment, Billing, Channel, DiscordChannel, DiscordLink, DocumentItem, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
 import { PRESENCE, legacyPresence } from './types'
 
@@ -1046,6 +1047,37 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       must(await sb.rpc('set_discord_webhook', { gid: groupId, webhook }))
     },
 
+    admin: {
+      async isAdmin() {
+        const { data, error } = await sb.rpc('is_platform_admin')
+        return !error && data === true
+      },
+      async overview() {
+        return adminRpc<AdminOverview>('admin_overview')
+      },
+      async users(q = '') {
+        return adminRpc<AdminUser[]>('admin_users', { q, lim: 200 })
+      },
+      async user(id) {
+        return adminRpc<AdminUser | null>('admin_user', { uid: id })
+      },
+      async groups(q = '') {
+        return adminRpc<AdminGroup[]>('admin_groups', { q, lim: 200 })
+      },
+      async journal() {
+        return adminRpc<AdminLogItem[]>('admin_journal', { lim: 200 })
+      },
+      async run(a) {
+        const { data, error } = await sb.functions.invoke('admin', { body: a })
+        if (error) {
+          const ctx = (error as { context?: Response }).context
+          const msg = ctx ? ((await ctx.json().catch(() => null)) as { error?: string } | null)?.error : null
+          throw new Error(msg ?? 'L’action n’a pas pu se faire, réessaie dans un instant.')
+        }
+        return (data as { message?: string }).message ?? 'C’est fait'
+      },
+    },
+
     push: {
       async publicKey() {
         const { data, error } = await sb.functions.invoke('send-push', { method: 'GET' })
@@ -1135,6 +1167,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async importDiscordChannels() {
       return discordCall<{ merged: number; created: number; failed: number }>('import')
     },
+  }
+
+  /** Lecture de l'espace admin : le serveur refuse tout compte qui n'est pas admin de Kollab. */
+  async function adminRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { data, error } = await sb.rpc(fn, args)
+    if (error) throw new Error(error.message.includes('admin_seulement') ? 'Réservé aux admins de Kollab.' : 'L’espace admin ne répond pas. Le SQL admin est-il collé ?')
+    return data as T
   }
 
   /** Appel à la fonction serveur des abonnements ; renvoie l'adresse Stripe à ouvrir. */
