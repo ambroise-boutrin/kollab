@@ -187,6 +187,7 @@ export function CommandPalette() {
       { id: 'a-task', kind: 'action', group: 'Actions', label: 'Nouvelle tâche', icon: 'plus', run: newTask, words: 'creer ajouter tache' },
       { id: 'a-note', kind: 'action', group: 'Actions', label: 'Nouveau document', icon: 'doc', to: '/documents?nouveau=1', words: 'creer ecrire note texte' },
       { id: 'a-poker', kind: 'action', group: 'Actions', label: 'Lancer un poker planning', icon: 'cards', to: '/sprints?poker=1', words: 'estimer points scrum' },
+      { id: 'a-import', kind: 'action', group: 'Actions', label: 'Importer depuis Trello, Notion ou Jira', icon: 'upload', to: '/tableau?importer=1', words: 'import trello notion jira csv json basculer' },
       { id: 'a-invite', kind: 'action', group: 'Actions', label: 'Inviter des membres', icon: 'user', run: () => window.dispatchEvent(new Event('kollab:invite')), words: 'ajouter equipe lien email' },
       { id: 'p-home', kind: 'page', group: 'Pages', label: 'Accueil', icon: 'home', to: '/', words: 'accueil journee' },
       { id: 'p-board', kind: 'page', group: 'Pages', label: 'Tableau', icon: 'board', to: '/tableau', words: 'kanban' },

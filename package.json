@@ -1,7 +1,7 @@
 {
   "name": "kollab",
   "private": true,
-  "version": "0.6.20",
+  "version": "0.6.21",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -34,6 +34,7 @@
     "@tiptap/starter-kit": "3.32.2",
     "@tiptap/y-tiptap": "3.0.12",
     "@vercel/analytics": "^1.6.1",
+    "fflate": "0.8.2",
     "pdfjs-dist": "6.4.299",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
