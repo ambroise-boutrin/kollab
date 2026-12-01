@@ -144,7 +144,9 @@ function Soon() {
   return <span className="k-soon">{t.soon}</span>
 }
 
-const NAV: PageKey[] = ['features', 'audience', 'pricing', 'download']
+const NAV: PageKey[] = ['features', 'audience', 'download']
+/** L'offre Fondateur ferme le 30 avril 2027 au soir : le bandeau disparaît ensuite. */
+const FOUNDER_OPEN = Date.now() < Date.UTC(2027, 4, 1)
 const FOOTER_NAV: PageKey[] = ['features', 'audience', 'compare', 'pricing', 'download']
 
 /** Lien vers la même page dans l'autre langue (pages juridiques comprises). */
@@ -155,6 +157,17 @@ function LangSwitch({ current }: { current: PageKey | null }) {
   return (
     <a className="k-link k-lang" href={href} hrefLang={other} lang={other} title={t.langSwitch.title}>
       {t.langSwitch.label}
+    </a>
+  )
+}
+
+/** Bandeau jaune de l'offre Fondateur, en haut de chaque page (jusqu'au 30 avril 2027). */
+function Promo() {
+  return (
+    <a className="k-promo" href={offerUrl('founder')}>
+      <span className="k-hide-sm">{t.promo.text}</span>
+      <span className="k-show-sm">{t.promo.short}</span>
+      <u>{t.promo.cta} →</u>
     </a>
   )
 }
@@ -183,6 +196,7 @@ function Header({ current }: { current: PageKey | null }) {
         <nav className="k-nav" aria-label="Pages">{links}</nav>
         <div className="k-header-cta">
           <LangSwitch current={current} />
+          <a className="k-link k-prices" href={to('pricing')} aria-current={current === 'pricing' ? 'page' : undefined}>{t.header.prices}<span className="k-hide-sm"> {t.header.pricesFrom}</span></a>
           <a className="k-link k-login" href={APP_URL}>{t.header.login}</a>
           <a className="k-btn k-btn-line k-hide-md" href={DEMO_URL}>{t.final.demo}</a>
           <a className="k-btn k-btn-ink" href={APP_URL}>{t.header.try}<span className="k-hide-sm">{t.header.trySuffix}</span></a>
@@ -193,7 +207,7 @@ function Header({ current }: { current: PageKey | null }) {
       </div>
       <div className="k-menu" id="k-menu" hidden={!open}>
         <nav className="k-menu-links" aria-label="Pages">
-          {[...NAV, 'compare' as PageKey, 'news' as PageKey, 'faq' as PageKey].map((k) => (
+          {[...NAV, 'pricing' as PageKey, 'compare' as PageKey, 'news' as PageKey, 'faq' as PageKey].map((k) => (
             <a key={k} href={to(k)} aria-current={current === k ? 'page' : undefined}>
               {k === 'news' ? t.footer.news : k === 'faq' ? t.footer.faq : t.nav[k as keyof typeof t.nav]}
             </a>
@@ -270,6 +284,7 @@ function HeroSection() {
           </div>
           <div className="k-hero-cta fade-in d1">
             <a className="k-btn k-btn-ink k-btn-xl" href={APP_URL}>{h.signup}</a>
+            <a className="k-hero-prices" href={to('pricing')}>{h.prices}</a>
             <a className="k-arrow" href={DEMO_URL}>{h.demo} →</a>
           </div>
         </div>
@@ -677,31 +692,45 @@ function StepsSection() {
   )
 }
 
-function PricingSection() {
+/** Tarifs : trois offres par équipe. Sur l'accueil, version courte avec un lien vers la page Tarifs. */
+function PricingSection({ home = false }: { home?: boolean }) {
   const p = t.pricing
+  const [yearly, setYearly] = useState(false)
   return (
-    <>
-      {/* Tarifs : trois offres par équipe. */}
-      <section id="tarifs" className="k-section">
-        <div className="k-wrap">
-          <h2 className="k-h2 reveal">{p.title}</h2>
-          <p className="k-price-sub reveal">{p.sub}</p>
-          <div className="k-plans">
-            {p.plans.map((plan) => (
-              <div key={plan.name} className={`k-plan k-plan-${plan.tone} reveal`}>
-                <div className="k-plan-top"><h3>{plan.name}</h3>{plan.tag && <span>{plan.tag}</span>}</div>
-                <div className="k-price-tag"><b>{plan.price}</b>{plan.per && <span>{plan.per}</span>}</div>
-                <ul className="k-plan-list">
-                  {plan.list.map((it) => <li key={it}>{it}</li>)}
-                </ul>
-                <a className={`k-btn k-btn-lg ${plan.tone === 'team' ? 'k-btn-paper' : 'k-btn-ink'}`} href={offerUrl(plan.tone)}>{plan.cta}</a>
-              </div>
-            ))}
+    <section id="tarifs" className={`k-section${home ? ' k-pricing-home' : ''}`}>
+      <div className="k-wrap">
+        {home ? (
+          <SectionHead title={p.titleA} sub={p.titleB} link={{ href: to('pricing'), label: p.compare }} />
+        ) : (
+          <div className="k-billing reveal">
+            <div className="k-switch" role="group" aria-label={`${p.monthly} / ${p.yearly}`}>
+              <button aria-pressed={!yearly} onClick={() => setYearly(false)}>{p.monthly}</button>
+              <button aria-pressed={yearly} onClick={() => setYearly(true)}>{p.yearly}</button>
+            </div>
+            <span>{p.yearlyNote}</span>
           </div>
-          <p className="k-plans-foot reveal">{p.foot}</p>
+        )}
+        <div className="k-plans">
+          {p.plans.map((plan) => (
+            <div key={plan.name} className={`k-plan k-plan-${plan.tone} reveal`}>
+              <h3 className="k-plan-name">{plan.name}</h3>
+              <div className="k-price-tag"><b>{yearly ? plan.priceYear : plan.price}</b>{(yearly ? plan.perYear : plan.per) && <span>{yearly ? plan.perYear : plan.per}</span>}</div>
+              <ul className="k-plan-list">
+                {(home ? plan.list.slice(0, 2) : plan.list).map((it) => <li key={it}>{it}</li>)}
+              </ul>
+              {plan.tag && <p className="k-plan-note">{plan.tag}</p>}
+              <a className={`k-btn k-btn-lg ${plan.tone === 'team' ? 'k-btn-paper' : 'k-btn-ink'}`} href={offerUrl(plan.tone, yearly)}>{plan.cta}</a>
+            </div>
+          ))}
         </div>
-      </section>
-    </>
+        {!home && (
+          <ol className="k-paysteps reveal" aria-label={p.stepsLabel}>
+            {p.steps.map((st, i) => <li key={st}><b>{i + 1}</b>{st}</li>)}
+          </ol>
+        )}
+        <p className="k-plans-foot reveal">{p.foot}</p>
+      </div>
+    </section>
   )
 }
 
@@ -857,6 +886,7 @@ function HomePage() {
       <HeroSection />
       <Marquee />
       <ProductTabs />
+      <PricingSection home />
       <StatementSection />
       <CasesSection />
       <FinalSection />
@@ -1051,6 +1081,7 @@ export default function Site() {
   }, [key, legal])
   return (
     <div className="site">
+      {FOUNDER_OPEN && <Promo />}
       <Header current={legal ? null : key} />
       {legal ? <main><LegalPage doc={legal.doc} lang={legal.lang} /></main> : PAGES[key]()}
       <Footer />

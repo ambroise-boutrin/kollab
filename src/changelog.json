@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.6.26",
+    "date": "2026-12-01",
+    "title": "Les offres bien en vue",
+    "items": [
+      "Site : les tarifs sur l'accueil, « Tarifs dès 0 € » dans le menu et un bandeau pour l'offre Fondateur",
+      "Page Tarifs : prix au mois ou à l'an, et les 3 étapes jusqu'au paiement",
+      "L'offre cliquée sur le site te suit : après l'inscription et le groupe créé, la fenêtre de paiement s'ouvre déjà réglée"
+    ]
+  },
+  {
     "version": "0.6.22",
     "date": "2026-12-01",
     "title": "Des dossiers pour les documents",
