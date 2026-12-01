@@ -565,6 +565,13 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.24': {
+    title: 'File without waiting',
+    items: [
+      'A document moved into a folder goes there instantly',
+      'If saving fails, it goes back where it was and you are told',
+    ],
+  },
   '0.6.22': {
     title: 'Folders for your documents',
     items: [

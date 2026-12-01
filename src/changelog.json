@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.6.24",
+    "date": "2026-12-01",
+    "title": "Ranger sans attendre",
+    "items": [
+      "Un document rangé dans un dossier y va tout de suite, sans délai",
+      "Si l'envoi échoue, il revient à sa place et tu es prévenu"
+    ]
+  },
+  {
     "version": "0.6.22",
     "date": "2026-12-01",
     "title": "Des dossiers pour les documents",
