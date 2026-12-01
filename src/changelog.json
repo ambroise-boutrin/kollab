@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.6.25",
+    "date": "2026-12-01",
+    "title": "Les offres à portée de clic",
+    "items": [
+      "« Offre et paiement » dans ton menu en bas à gauche et dans la recherche Cmd+K",
+      "Paiement par Stripe : 30 jours d'essai sur Équipe, puis renouvellement automatique"
+    ]
+  },
+  {
     "version": "0.6.22",
     "date": "2026-12-01",
     "title": "Des dossiers pour les documents",
