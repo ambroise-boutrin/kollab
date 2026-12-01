@@ -87,8 +87,10 @@ Deno.serve(async (req) => {
   const { data: me } = await asUser.auth.getUser()
   if (!me.user) return fail('Connecte-toi d’abord.', 401)
   const body = (await req.json()) as { action: string; groupId: string; channelId?: string; discordChannelId?: string; create?: boolean; who?: string }
-  const { data: isMember } = await asUser.rpc('is_member', { gid: body.groupId })
-  if (!isMember) return fail('forbidden', 403)
+  // Relier son propre compte Discord ne dépend d'aucun projet (on peut le faire dès l'introduction).
+  const personal = body.action === 'start' && body.who === 'me'
+  const { data: isMember } = body.groupId ? await asUser.rpc('is_member', { gid: body.groupId }) : { data: false }
+  if (!isMember && !personal) return fail('Tu ne fais pas partie de ce projet.', 403)
   const { data: isAdmin } = await asUser.rpc('is_admin', { gid: body.groupId })
   if (!Deno.env.get('DISCORD_BOT_TOKEN') || !Deno.env.get('DISCORD_CLIENT_ID')) return fail('Discord n’est pas encore activé sur Kollab.', 503)
 
@@ -252,8 +254,11 @@ async function callback(db: SupabaseClient, url: URL) {
   if (!payload || sig !== (await hmac(await key(db), payload))) return back(false)
   const { g, u, t, m } = JSON.parse(atob(payload)) as { g: string; u: string; t: number; m?: 'u' | 'b' }
   if (Date.now() - t > 15 * 60e3) return back(false)
-  const { data: role } = await db.from('group_members').select('role').eq('group_id', g).eq('user_id', u).maybeSingle()
-  if (!role || (m !== 'u' && role.role !== 'admin')) return back(false)
+  // Compte personnel : aucun projet requis. Ajout du bot : seulement un admin du projet.
+  if (m !== 'u') {
+    const { data: role } = await db.from('group_members').select('role').eq('group_id', g).eq('user_id', u).maybeSingle()
+    if (role?.role !== 'admin') return back(false)
+  }
 
   // Le code ne vaut que pour Kollab : Discord confirme ainsi le serveur choisi.
   const res = await fetch(`${API}/oauth2/token`, {

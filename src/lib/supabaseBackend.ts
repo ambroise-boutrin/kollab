@@ -397,7 +397,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async link(provider) {
       if (provider === 'email') throw new Error("L'email se relie depuis la connexion par lien magique.")
       if (provider === 'discord') return this.connectDiscordAccount()
-      const back = `${IS_TAURI ? WEB_APP : window.location.origin + APP_BASE}/?gh-popup=1`
+      // p= : la petite fenêtre sait quel compte elle relie (GitHub doit aussi ranger son jeton).
+      const back = `${IS_TAURI ? WEB_APP : window.location.origin + APP_BASE}/?gh-popup=1&p=${provider}`
       const res = await sb.auth.linkIdentity({ provider, options: { redirectTo: back, skipBrowserRedirect: true, ...(provider === 'github' ? { scopes: githubScopes() } : {}) } })
       if (res.error) {
         const m = res.error.message
