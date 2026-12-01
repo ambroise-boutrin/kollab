@@ -7,6 +7,16 @@
       "Importer depuis Trello, Notion ou Jira : dépose le fichier d'export, ton tableau Kollab se remplit sous tes yeux",
       "Colonnes, personnes, échéances, points et commentaires repris ; les pages Notion deviennent des documents",
       "Tu choisis où va chaque colonne avant d'importer. Le fichier ne quitte pas ton appareil"
+      ]
+    },
+    {
+    "version": "0.6.20",
+    "date": "2026-12-01",
+    "title": "Tout retrouver, agir tout de suite",
+    "items": [
+      "La recherche Ctrl+K trouve aussi les messages du chat et le texte entier des documents",
+      "Aperçu à droite : changer un statut, prendre une tâche, appeler quelqu'un sans quitter la recherche",
+      "Sur téléphone, un onglet Chercher dans la barre du bas, avec actions rapides et tes tâches"
     ]
   },
   {
