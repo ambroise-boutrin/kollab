@@ -1,3 +1,4 @@
+import { OFFER_LABEL, clearOffer, pendingOffer } from '../lib/offerIntent'
 import { useState, type FormEvent } from 'react'
 import { LogoMark } from '../components/Logo'
 import { LEGAL_PATHS } from '../lib/legal'
@@ -95,6 +96,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [accepted, setAccepted] = useState(false)
+  const [offer, setOffer] = useState(pendingOffer)
 
   const signup = mode === 'signup'
   const pw = strength(password)
@@ -182,6 +184,13 @@ export function Login() {
             <h1>{invited && mode !== 'forgot' ? 'Ton équipe t’attend' : HEADINGS[mode].title}</h1>
             <p className="muted" style={{ margin: '4px 0 0' }}>{invited && mode !== 'forgot' ? (signup ? 'Crée ton compte pour rejoindre le projet. Déjà un compte ? Connecte-toi.' : 'Connecte-toi pour rejoindre le projet.') : HEADINGS[mode].sub}</p>
           </div>
+
+          {offer && !invited && mode !== 'forgot' && (
+            <div className="login-offer">
+              <span>Offre choisie : <b>{OFFER_LABEL[offer]}</b>. Le paiement vient juste après.</span>
+              <button type="button" className="link-btn" onClick={() => { clearOffer(); setOffer(null) }}>Retirer</button>
+            </div>
+          )}
 
           {sent ? (
             <div className="card appear login-sent">

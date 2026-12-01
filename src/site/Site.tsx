@@ -12,6 +12,10 @@ const DISCORD_URL = ''
 const APP_URL = '/app/'
 /** Démo sans compte : une équipe d'exemple, avec une visite guidée. */
 const DEMO_URL = '/app/?demo=1'
+/** Boutons d'offre : inscription, puis la fenêtre de paiement s'ouvre seule avec l'offre choisie. */
+const SIGNUP_URL = '/app/?inscription'
+const offerUrl = (tone: string, yearly = false) =>
+  tone === 'team' ? `${SIGNUP_URL}&offre=${yearly ? 'team_year' : 'team_month'}` : tone === 'founder' ? `${SIGNUP_URL}&offre=founder` : SIGNUP_URL
 /**
  * Passe à true dès que la première release GitHub contient les installeurs Tauri.
  * Les boutons pointent alors vers la dernière release.
@@ -690,7 +694,7 @@ function PricingSection() {
                 <ul className="k-plan-list">
                   {plan.list.map((it) => <li key={it}>{it}</li>)}
                 </ul>
-                <a className={`k-btn k-btn-lg ${plan.tone === 'team' ? 'k-btn-paper' : 'k-btn-ink'}`} href={APP_URL}>{plan.cta}</a>
+                <a className={`k-btn k-btn-lg ${plan.tone === 'team' ? 'k-btn-paper' : 'k-btn-ink'}`} href={offerUrl(plan.tone)}>{plan.cta}</a>
               </div>
             ))}
           </div>
