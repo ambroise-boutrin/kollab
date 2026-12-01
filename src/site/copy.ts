@@ -593,6 +593,13 @@ export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = 
       'The plan you click on the website follows you: once you sign up and create your team, the payment window opens already set',
     ],
   },
+  '0.6.23': {
+    title: 'Clearer updates',
+    items: [
+      'If the desktop app update fails, you see the real reason',
+      'A link to download the installer directly',
+    ],
+  },
   '0.6.22': {
     title: 'Folders for your documents',
     items: [
