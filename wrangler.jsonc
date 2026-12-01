@@ -1,0 +1,10 @@
+// Hébergement sur Cloudflare Pages (kollabdev.tech).
+// Dans le tableau de bord Pages, la commande de build doit être `npm run build` :
+// sans build, Pages sert l'index.html source (qui pointe vers /src/main.tsx) et la page reste blanche.
+// Pages renvoie index.html pour les adresses inconnues (/app/...) tant qu'il n'y a pas de 404.html.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kollab",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./dist"
+}

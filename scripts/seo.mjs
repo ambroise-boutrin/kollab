@@ -10,6 +10,7 @@ const dist = join(root, 'dist')
 const seo = JSON.parse(readFileSync(join(root, 'src/site/seo.json'), 'utf8'))
 const site = (
   process.env.SITE_URL ||
+  (process.env.CF_PAGES ? 'https://kollabdev.tech' : '') ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
   'https://kollab.vercel.app'
 ).replace(/\/$/, '')

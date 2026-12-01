@@ -6,6 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const BUILD_ID = String(Date.now())
 
+// Cloudflare Pages (kollabdev.tech) : adresse et clé publique de Supabase par défaut,
+// pour que le site marche sans rien régler dans le tableau de bord. Une variable posée là-bas reste prioritaire.
+if (process.env.CF_PAGES) {
+  process.env.VITE_SUPABASE_URL ||= 'https://wwotsleenolxjduzxvzk.supabase.co'
+  process.env.VITE_SUPABASE_ANON_KEY ||= 'sb_publishable_aQpShvIsm1OZeH6En83LMw_bL1T4Kai'
+}
+
 /** Écrit /version.json : la page compare son build à celui en ligne pour proposer de recharger. */
 function versionFile(): Plugin {
   return {
