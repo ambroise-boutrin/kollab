@@ -80,7 +80,7 @@ const fr = {
     },
     docs: {
       title: 'Des documents qui font pro.',
-      text: 'Comptes rendus, specs et rétros mis en page. Tape / pour un tableau, une image, une liste. Export PDF en un clic.',
+      text: 'Comptes rendus, specs et rétros mis en page, rangés dans des dossiers colorés. Tape / pour un tableau, une image, une liste. Export PDF en un clic.',
       video: 'Démonstration : un compte rendu, le menu /, puis un tableau rempli',
     },
     calls: {
@@ -179,8 +179,8 @@ const fr = {
     kicker: 'Feuille de route',
     title: 'Ce qui arrive dans Kollab.',
     cols: [
-      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, export PDF', 'Accueil à ranger, hors ligne', 'Import Trello, Notion et Jira'] },
-      { when: 'Ensuite', color: 'k-bg-yellow', items: ['Documents en arbre, avec versions', 'Commentaires sur un passage'] },
+      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, dossiers, export PDF', 'Accueil à ranger, hors ligne', 'Import Trello, Notion et Jira'] },
+      { when: 'Ensuite', color: 'k-bg-yellow', items: ['Versions des documents', 'Commentaires sur un passage'] },
       { when: 'Plus tard', color: 'k-bg-lilac', items: ['PDF annotés ensemble', 'Tableaux blancs'] },
     ],
     history: "Voir l'historique des versions →",
@@ -338,7 +338,7 @@ const en: Copy = {
     },
     docs: {
       title: 'Documents that look professional.',
-      text: 'Meeting notes, specs and retros, nicely laid out. Type / for a table, an image, a list. PDF export in one click.',
+      text: 'Meeting notes, specs and retros, nicely laid out and sorted into colored folders. Type / for a table, an image, a list. PDF export in one click.',
       video: 'Demo: meeting notes, the / menu, then a table filled in',
     },
     calls: {
@@ -437,8 +437,8 @@ const en: Copy = {
     kicker: 'Roadmap',
     title: "What's coming to Kollab.",
     cols: [
-      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, PDF export', 'Arrangeable home, offline mode', 'Import from Trello, Notion and Jira'] },
-      { when: 'Next', color: 'k-bg-yellow', items: ['Document tree, with versions', 'Comments on a passage'] },
+      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, folders, PDF export', 'Arrangeable home, offline mode', 'Import from Trello, Notion and Jira'] },
+      { when: 'Next', color: 'k-bg-yellow', items: ['Document versions', 'Comments on a passage'] },
       { when: 'Later', color: 'k-bg-lilac', items: ['PDFs annotated together', 'Whiteboards'] },
     ],
     history: 'See the release history →',
@@ -565,6 +565,22 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.22': {
+    title: 'Folders for your documents',
+    items: [
+      'Sort documents and files into colored folders, with subfolders',
+      'On a computer, drag a document onto a folder to file it',
+      '“Move to…” everywhere, phone included. Deleting a folder deletes nothing inside',
+    ],
+  },
+  '0.6.21': {
+    title: 'Bring your project',
+    items: [
+      'Import from Trello, Notion or Jira: drop the export file and your Kollab board fills up before your eyes',
+      'Columns, people, due dates, points and comments carried over; Notion pages become documents',
+      'You choose where each column goes before importing. The file never leaves your device',
+    ],
+  },
   '0.6.20': {
     title: 'Find anything, act right away',
     items: [

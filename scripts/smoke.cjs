@@ -15,6 +15,7 @@ await p.keyboard.press('Escape')
 await p.goto(BASE + '/app/sprints'); await p.waitForTimeout(600); await p.locator('.backlog-title').first().click(); await p.waitForTimeout(500); await check('backlog task'); await p.keyboard.press('Escape')
 await p.goto(BASE + '/app/sprints?poker=1'); await p.waitForTimeout(600); await check('poker')
 await p.goto(BASE + '/app/documents'); await p.waitForTimeout(600); await p.locator('.nk-card, .nk-row:not(.nk-add)').first().click(); await p.waitForTimeout(1200); await check('note'); await p.keyboard.press('Escape'); await p.waitForTimeout(400)
+if (!await p.locator('.fd-tile').count()) { bad++; console.log('FAIL no folders') } else { await p.locator('.fd-tile', { hasText: 'Client Dupont' }).click(); await p.waitForTimeout(500); await check('folder') }
 await p.locator('.doc-card.kind-pdf').first().click(); await p.waitForTimeout(1200); await check('pdf'); await p.keyboard.press('Escape')
 await p.goto(BASE + '/app/chat'); await p.waitForTimeout(600); if (await p.locator('.discord-pill:visible').count()) await p.locator('.discord-pill:visible').first().click(); else { await p.locator('.chan-pick').click(); await p.waitForTimeout(300); await p.locator('.chan-discord').click() }; await p.waitForTimeout(500); await check('discord'); if (!await p.locator('.discord-card').count()) { bad++; console.log('FAIL no discord cards') }
 await p.keyboard.press('Escape')

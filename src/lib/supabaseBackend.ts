@@ -6,7 +6,7 @@ import { disablePush } from './push'
 import { CGU_VERSION } from './legal'
 import { guessNoteKind } from './noteKinds'
 import type { AdminGroup, AdminLogItem, AdminOverview, AdminUser } from './admin'
-import type { AppNotification, Attachment, Billing, Channel, DiscordChannel, DiscordLink, DocumentItem, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
+import type { AppNotification, Attachment, Billing, Channel, DiscordChannel, DiscordLink, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
 import { PRESENCE, legacyPresence } from './types'
 
 interface TaskRow {
@@ -37,15 +37,23 @@ interface NoteRow {
   updated_at: string
   kind?: string
   pinned?: boolean
+  folder_id?: string | null
 }
 const NOTE_BASE = 'id, title, preview, created_by, updated_by, created_at, updated_at'
 const NOTE_COLS = `${NOTE_BASE}, kind, pinned`
+const NOTE_FOLDER = `${NOTE_COLS}, folder_id`
 /** Tant que la migration « type de document » n'est pas passée, on lit sans ces colonnes et on devine le type au titre. */
 let noteMeta = true
 const toNote = (r: NoteRow): Note => ({
   id: r.id, title: r.title, preview: r.preview, createdBy: r.created_by, updatedBy: r.updated_by, createdAt: r.created_at, updatedAt: r.updated_at,
-  kind: r.kind && r.kind !== 'page' ? (r.kind as NoteKind) : guessNoteKind(r.title), pinned: r.pinned ?? false,
+  kind: r.kind && r.kind !== 'page' ? (r.kind as NoteKind) : guessNoteKind(r.title), pinned: r.pinned ?? false, folderId: r.folder_id ?? null,
 })
+
+interface FolderRow { id: string; name: string; color: string; parent_id: string | null; created_by: string | null; created_at: string }
+const toFolder = (r: FolderRow): Folder => ({ id: r.id, name: r.name, color: r.color as FolderColor, parentId: r.parent_id, createdBy: r.created_by, createdAt: r.created_at })
+/** Tant que la migration « dossiers » n'est pas passée, on lit les documents sans folder_id. */
+let folderMeta = true
+const FOLDERS_MISSING = 'Mise à jour en attente : la base doit être mise à jour pour les dossiers'
 
 interface SprintRow {
   id: string
@@ -67,9 +75,10 @@ interface DocumentRow {
   path: string
   uploaded_by: string | null
   created_at: string
+  folder_id?: string | null
 }
 
-const toDocument = (r: DocumentRow): DocumentItem => ({ id: r.id, name: r.name, mime: r.mime, size: Number(r.size), path: r.path, uploadedBy: r.uploaded_by, createdAt: r.created_at })
+const toDocument = (r: DocumentRow): DocumentItem => ({ id: r.id, name: r.name, mime: r.mime, size: Number(r.size), path: r.path, uploadedBy: r.uploaded_by, createdAt: r.created_at, folderId: r.folder_id ?? null })
 
 interface MessageRow {
   id: string
@@ -499,7 +508,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         const r = await sb.from('group_members').select(`*, profiles(${MEMBER_COLS}, missed_email, presence, presence_until)`).eq('group_id', groupId)
         return r.error ? sb.from('group_members').select(`*, profiles(${MEMBER_COLS})`).eq('group_id', groupId) : r
       }
-      const [group, members, tasks, channels, links, documents, sprints, notes] = await Promise.all([
+      const [group, members, tasks, channels, links, documents, sprints, notes, folders] = await Promise.all([
         sb.from('groups').select('*').eq('id', groupId).single(),
         loadMembers(),
         sb.from('tasks').select('*').eq('group_id', groupId).order('position'),
@@ -509,11 +518,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         sb.from('sprints').select('*').eq('group_id', groupId).is('deleted_at', null).order('starts_on'),
         (async () => {
           const q = (cols: string) => sb.from('notes').select(cols).eq('group_id', groupId).is('deleted_at', null).order('updated_at', { ascending: false })
+          const f = await q(NOTE_FOLDER)
+          if (!f.error) {
+            noteMeta = true
+            return f
+          }
           const r = await q(NOTE_COLS)
           noteMeta = !r.error
           return r.error ? q(NOTE_BASE) : r
         })(),
+        sb.from('folders').select('id, name, color, parent_id, created_by, created_at').eq('group_id', groupId).is('deleted_at', null).order('name'),
       ])
+      folderMeta = !folders.error
       const g = must(group)
       type MemberRow = {
         user_id: string
@@ -549,6 +565,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         documents: documents.error ? [] : (documents.data as DocumentRow[]).map(toDocument),
         sprints: sprints.error ? [] : (sprints.data as SprintRow[]).map(toSprint),
         notes: notes.error ? [] : (notes.data as unknown as NoteRow[]).map(toNote),
+        folders: folders.error ? null : (folders.data as FolderRow[]).map(toFolder),
       }
     },
 
@@ -608,6 +625,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'links', filter }, refresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'documents', filter }, refresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'sprints', filter }, refresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'folders', filter }, refresh)
+        // Rangement d'un document : diffusé par la personne qui range (les autres mises à jour des notes ne sont pas écoutées).
+        .on('broadcast', { event: 'moved' }, refresh)
         // Seulement les nouveaux documents : le contenu passe par la salle de l'éditeur.
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notes', filter }, refresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'channels', filter }, refresh)
@@ -929,14 +949,14 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return must(await sb.from('links').insert({ title, url, group_id: groupId }).select('id, title, url').single()) as LinkItem
     },
 
-    async uploadDocument(file) {
+    async uploadDocument(file, folderId) {
       const { data: auth } = await sb.auth.getUser()
       const safe = file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').slice(-80) || 'fichier'
       const path = `${groupId}/${crypto.randomUUID()}-${safe}`
       const mime = file.type || 'application/octet-stream'
       must(await sb.storage.from('documents').upload(path, file, { contentType: mime }))
       const row = must(
-        await sb.from('documents').insert({ group_id: groupId, name: file.name.slice(0, 200), path, mime, size: file.size, uploaded_by: auth.user?.id }).select('*').single(),
+        await sb.from('documents').insert({ group_id: groupId, name: file.name.slice(0, 200), path, mime, size: file.size, uploaded_by: auth.user?.id, ...(folderId && folderMeta ? { folder_id: folderId } : {}) }).select('*').single(),
       ) as DocumentRow
       return toDocument(row)
     },
@@ -992,9 +1012,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       }
     },
 
-    async createNote(title, kind = 'page') {
+    async createNote(title, kind = 'page', folderId = null) {
       const { data: auth } = await sb.auth.getUser()
       const row = { group_id: groupId, title: title.trim() || 'Sans titre', created_by: auth.user?.id }
+      if (folderId && folderMeta && noteMeta) {
+        const inFolder = await sb.from('notes').insert({ ...row, kind, folder_id: folderId }).select(NOTE_FOLDER).single()
+        if (!inFolder.error) return toNote(inFolder.data as unknown as NoteRow)
+      }
       const made = noteMeta ? await sb.from('notes').insert({ ...row, kind }).select(NOTE_COLS).single() : null
       if (made && !made.error) return toNote(made.data as unknown as NoteRow)
       noteMeta = false
@@ -1019,6 +1043,37 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         must(await sb.from('notes').update(meta).eq('id', id))
       }
       if (Object.keys(row).length) must(await sb.from('notes').update(row).eq('id', id))
+    },
+
+    async createFolder(name, color, parentId = null) {
+      if (!folderMeta) throw new Error(FOLDERS_MISSING)
+      const { data: auth } = await sb.auth.getUser()
+      const row = must(
+        await sb.from('folders').insert({ group_id: groupId, name: name.trim().slice(0, 80), color, parent_id: parentId, created_by: auth.user?.id }).select('id, name, color, parent_id, created_by, created_at').single(),
+      ) as FolderRow
+      return toFolder(row)
+    },
+
+    async updateFolder(id, patch) {
+      const row: Record<string, string | null> = {}
+      if (patch.name !== undefined) row.name = patch.name.trim().slice(0, 80)
+      if (patch.color !== undefined) row.color = patch.color
+      if (patch.parentId !== undefined) row.parent_id = patch.parentId
+      if (Object.keys(row).length) must(await sb.from('folders').update(row).eq('id', id))
+    },
+
+    async removeFolder(id) {
+      const { data: auth } = await sb.auth.getUser()
+      must(await sb.from('folders').update({ deleted_at: new Date().toISOString(), deleted_by: auth.user?.id ?? null }).eq('id', id))
+    },
+
+    async moveToFolder(items, folderId) {
+      if (!folderMeta) throw new Error(FOLDERS_MISSING)
+      const ids = (k: 'note' | 'document') => items.filter((i) => i.kind === k).map((i) => i.id)
+      if (ids('note').length) must(await sb.from('notes').update({ folder_id: folderId }).in('id', ids('note')))
+      if (ids('document').length) must(await sb.from('documents').update({ folder_id: folderId }).in('id', ids('document')))
+      // Les autres membres n'écoutent pas les mises à jour des notes : on les prévient.
+      void liveChannel?.send({ type: 'broadcast', event: 'moved', payload: {} })
     },
 
     async removeNote(id) {
