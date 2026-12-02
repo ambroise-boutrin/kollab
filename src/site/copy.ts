@@ -37,7 +37,7 @@ const fr = {
   nav: { features: 'Fonctionnalités', audience: 'Pour qui', compare: 'Comparatif', pricing: 'Tarifs', download: 'Télécharger', faq: 'FAQ' },
   langSwitch: { label: 'EN', title: 'Read this page in English' },
   header: { home: 'Kollab, accueil', login: 'Connexion', try: 'Essayer', trySuffix: 'gratuitement', menu: 'Menu', close: 'Fermer', prices: 'Tarifs', pricesFrom: 'dès 0 €' },
-  promo: { text: 'Offre Fondateur : 49 € par an, prix bloqué. 20 places, jusqu’au 30 avril 2027.', short: 'Fondateur : 49 € par an, prix bloqué.', cta: 'Devenir fondateur' },
+  promo: { text: 'Offre Fondateur : 3,99 € par mois, prix bloqué. 20 places, jusqu’au 30 avril 2027.', short: 'Fondateur : 3,99 € par mois, prix bloqué.', cta: 'Devenir fondateur' },
   footer: {
     tag: "Le code, les sprints et l'équipe au même endroit.",
     product: 'Produit',
@@ -55,7 +55,7 @@ const fr = {
     titleB: ' Sans rien recopier.',
     lead: 'Chaque tâche a sa branche et sa PR. Kollab suit les tests et la passe en Terminé à la fusion. Le sprint et le chat sont autour. Gratuit jusqu’à 5 membres, sur web, téléphone et ordinateur.',
     signup: 'Créer mon compte',
-    prices: 'Gratuit jusqu’à 5 · Équipe 10 €/mois',
+    prices: 'Gratuit jusqu’à 5 · Équipe 9,99 €/mois',
     demo: "Essayer sans s'inscrire",
     video: 'Démonstration : une tâche glissée de colonne en colonne, puis attribuée à Léa',
     you: 'Toi',
@@ -175,14 +175,14 @@ const fr = {
     foot: 'Prix TTC, TVA non applicable. Renouvellement automatique, résiliable en un clic.',
     monthly: 'Par mois',
     yearly: 'Par an',
-    yearlyNote: '2 mois offerts à l’année',
+    yearlyNote: '-20 % à l’année',
     compare: 'Comparer les offres →',
     steps: ['Crée ton compte en 30 secondes.', 'Nomme ton groupe.', 'Paie par carte. Tu arrêtes quand tu veux.'],
     stepsLabel: 'Comment ça marche',
     plans: [
-      { name: 'Gratuit', price: '0 €', per: '', priceYear: '0 €', perYear: '', tag: '', cta: 'Créer mon groupe', tone: 'free', list: ['Jusqu’à 5 membres', '1 Go de fichiers', 'Tableau, sprints, chat, documents', 'Web, téléphone et ordinateur'] },
-      { name: 'Équipe', price: '10 €', per: 'par mois', priceYear: '100 €', perYear: 'par an', tag: '30 jours offerts, résiliable en un clic', cta: 'Essayer 30 jours', tone: 'team', list: ['Jusqu’à 25 membres', '20 Go de fichiers', 'Discord relié au chat', 'Appels et visio à plusieurs'] },
-      { name: 'Fondateur', price: '49 €', per: 'par an, prix bloqué', priceYear: '49 €', perYear: 'par an, prix bloqué', tag: '20 places', cta: 'Devenir fondateur', tone: 'founder', list: ['Tout ce qu’a Équipe', 'Pour les 20 premières équipes', 'Jusqu’au 30 avril 2027', 'Ton avis compte pour la suite'] },
+      { name: 'Gratuit', price: '0 €', per: '', priceYear: '0 €', perYear: '', was: '', bill: 'Pour toujours', billYear: 'Pour toujours', tag: '', cta: 'Créer mon groupe', tone: 'free', list: ['Jusqu’à 5 membres', '1 Go de fichiers', 'Tableau, sprints, chat, documents', 'Appels à deux, sans Discord'] },
+      { name: 'Équipe', price: '9,99 €', per: 'par mois', priceYear: '7,99 €', perYear: 'par mois', was: '9,99 €', bill: 'Sans engagement', billYear: 'Facturé 95,88 € par an', tag: '30 jours offerts, résiliable en un clic', cta: 'Essayer 30 jours', tone: 'team', list: ['Jusqu’à 25 membres', '20 Go de fichiers', 'Discord relié au chat', 'Appels et visio à plusieurs'] },
+      { name: 'Fondateur', price: '3,99 €', per: 'par mois, prix bloqué', priceYear: '3,99 €', perYear: 'par mois, prix bloqué', was: '', bill: 'Facturé 47,88 € par an · annuel uniquement', billYear: 'Facturé 47,88 € par an · annuel uniquement', tag: '20 places', cta: 'Devenir fondateur', tone: 'founder', list: ['Tout ce qu’a Équipe', 'Pour les 20 premières équipes', 'Jusqu’au 30 avril 2027', 'Ton avis compte pour la suite'] },
     ],
   },
   roadmap: {
@@ -199,7 +199,7 @@ const fr = {
     kicker: 'Questions fréquentes',
     title: 'Tu te demandes peut-être…',
     items: [
-      { q: 'Kollab est-il gratuit ?', a: 'Oui, jusqu’à 5 membres. Au-delà, l’offre Équipe coûte 10 € par mois pour tout le groupe, avec 30 jours d’essai.' },
+      { q: 'Kollab est-il gratuit ?', a: 'Oui, jusqu’à 5 membres. Au-delà, l’offre Équipe coûte 9,99 € par mois pour tout le groupe, avec 30 jours d’essai.' },
       { q: 'Faut-il installer quelque chose ?', a: "Non, Kollab marche dans le navigateur. Il existe aussi en app pour téléphone et ordinateur." },
       { q: 'Puis-je essayer sans créer de compte ?', a: 'Oui. La démo ouvre une équipe d’exemple avec une visite guidée. Rien n’est enregistré.' },
       { q: 'Combien de personnes dans un groupe ?', a: '5 en Gratuit, 25 avec l’offre Équipe. Kollab est pensé pour 2 à 15 personnes.' },
@@ -223,7 +223,7 @@ const fr = {
     pause: 'Mettre en pause',
     play: 'Relancer',
     stats: [
-      { n: '10 €', l: 'par mois pour toute l’équipe' },
+      { n: '9,99 €', l: 'par mois pour toute l’équipe' },
       { n: '2 à 15', l: 'personnes par équipe' },
       { n: '3', l: 'web, téléphone, ordinateur' },
     ],
@@ -237,7 +237,7 @@ const fr = {
   },
   pages: {
     features: { kicker: 'Fonctionnalités', title: "Tout ce qu'il faut pour livrer à plusieurs.", lead: 'Ce qui marche déjà, et ce qui arrive.' },
-    pricing: { kicker: 'Tarifs', title: 'Gratuit pour commencer, 10\u00a0€ pour grandir.', lead: 'Un prix par équipe. 30 jours d’essai sur l’offre Équipe.' },
+    pricing: { kicker: 'Tarifs', title: 'Gratuit pour commencer, 9,99\u00a0€ pour grandir.', lead: 'Un prix par équipe. 30 jours d’essai sur l’offre Équipe.' },
     download: { kicker: 'Télécharger', title: 'Kollab, partout où tu travailles.', lead: 'Navigateur, téléphone, Windows, macOS et Linux.' },
     faq: { kicker: 'Questions fréquentes', title: "Les réponses aux questions qu'on nous pose." },
     audience: { kicker: 'Pour qui', title: 'Pensé pour les équipes qui codent ensemble.', lead: 'De 2 à 15 personnes. Trois exemples.' },
@@ -305,7 +305,7 @@ const en: Copy = {
   nav: { features: 'Features', audience: "Who it's for", compare: 'Compare', pricing: 'Pricing', download: 'Download', faq: 'FAQ' },
   langSwitch: { label: 'FR', title: 'Lire cette page en français' },
   header: { home: 'Kollab, home', login: 'Log in', try: 'Try it', trySuffix: 'free', menu: 'Menu', close: 'Close', prices: 'Pricing', pricesFrom: 'from €0' },
-  promo: { text: 'Founder offer: €49 a year, price locked. 20 spots, until April 30, 2027.', short: 'Founder: €49 a year, price locked.', cta: 'Become a founder' },
+  promo: { text: 'Founder offer: €3.99 a month, price locked. 20 spots, until April 30, 2027.', short: 'Founder: €3.99 a month, price locked.', cta: 'Become a founder' },
   footer: {
     tag: 'Code, sprints and your team in one place.',
     product: 'Product',
@@ -323,7 +323,7 @@ const en: Copy = {
     titleB: ' Nothing to copy.',
     lead: 'Every task gets its branch and its PR. Kollab tracks the checks and moves it to Done when it merges. Sprint and chat built in. Free up to 5 members, on web, phone and desktop.',
     signup: 'Create my account',
-    prices: 'Free up to 5 · Team €10/month',
+    prices: 'Free up to 5 · Team €9.99/month',
     demo: 'Try it without signing up',
     video: 'Demo: a task dragged from column to column, then assigned to Léa',
     you: 'You',
@@ -443,14 +443,14 @@ const en: Copy = {
     foot: 'Prices include tax (VAT not applicable). Renews automatically, cancel in one click.',
     monthly: 'Monthly',
     yearly: 'Yearly',
-    yearlyNote: '2 months free with yearly billing',
+    yearlyNote: '20% off yearly',
     compare: 'Compare plans →',
     steps: ['Create your account in 30 seconds.', 'Name your team.', 'Pay by card. Stop whenever you want.'],
     stepsLabel: 'How it works',
     plans: [
-      { name: 'Free', price: '€0', per: '', priceYear: '€0', perYear: '', tag: '', cta: 'Create my team', tone: 'free', list: ['Up to 5 members', '1 GB of files', 'Board, sprints, chat, docs', 'Web, phone and desktop'] },
-      { name: 'Team', price: '€10', per: 'per month', priceYear: '€100', perYear: 'per year', tag: '30 days free, cancel in one click', cta: 'Try 30 days', tone: 'team', list: ['Up to 25 members', '20 GB of files', 'Discord linked to chat', 'Group calls and video'] },
-      { name: 'Founder', price: '€49', per: 'per year, price locked', priceYear: '€49', perYear: 'per year, price locked', tag: '20 spots', cta: 'Become a founder', tone: 'founder', list: ['Everything in Team', 'For the first 20 teams', 'Until April 30, 2027', 'Your feedback shapes Kollab'] },
+      { name: 'Free', price: '€0', per: '', priceYear: '€0', perYear: '', was: '', bill: 'Forever', billYear: 'Forever', tag: '', cta: 'Create my team', tone: 'free', list: ['Up to 5 members', '1 GB of files', 'Board, sprints, chat, docs', 'One-to-one calls, no Discord'] },
+      { name: 'Team', price: '€9.99', per: 'per month', priceYear: '€7.99', perYear: 'per month', was: '€9.99', bill: 'No commitment', billYear: 'Billed €95.88 a year', tag: '30 days free, cancel in one click', cta: 'Try 30 days', tone: 'team', list: ['Up to 25 members', '20 GB of files', 'Discord linked to chat', 'Group calls and video'] },
+      { name: 'Founder', price: '€3.99', per: 'per month, price locked', priceYear: '€3.99', perYear: 'per month, price locked', was: '', bill: 'Billed €47.88 a year · yearly only', billYear: 'Billed €47.88 a year · yearly only', tag: '20 spots', cta: 'Become a founder', tone: 'founder', list: ['Everything in Team', 'For the first 20 teams', 'Until April 30, 2027', 'Your feedback shapes Kollab'] },
     ],
   },
   roadmap: {
@@ -467,7 +467,7 @@ const en: Copy = {
     kicker: 'FAQ',
     title: 'You might be wondering…',
     items: [
-      { q: 'Is Kollab free?', a: 'Yes, up to 5 members. Beyond that, the Team plan is €10 a month for the whole team, with a 30-day trial.' },
+      { q: 'Is Kollab free?', a: 'Yes, up to 5 members. Beyond that, the Team plan is €9.99 a month for the whole team, with a 30-day trial.' },
       { q: 'Do I need to install anything?', a: 'No, Kollab works in the browser. There are also phone and desktop apps.' },
       { q: 'Can I try it without an account?', a: 'Yes. The demo opens a sample team with a guided tour. Nothing is saved.' },
       { q: 'How many people per group?', a: '5 on Free, 25 on Team. Kollab is built for 2 to 15 people.' },
@@ -491,7 +491,7 @@ const en: Copy = {
     pause: 'Pause',
     play: 'Play',
     stats: [
-      { n: '€10', l: 'a month for the whole team' },
+      { n: '€9.99', l: 'a month for the whole team' },
       { n: '2 to 15', l: 'people per team' },
       { n: '3', l: 'web, phone, desktop' },
     ],
@@ -505,7 +505,7 @@ const en: Copy = {
   },
   pages: {
     features: { kicker: 'Features', title: 'Everything you need to ship together.', lead: "What works today, and what's next." },
-    pricing: { kicker: 'Pricing', title: 'Free to start, €10 to grow.', lead: 'One price per team. 30-day trial on the Team plan.' },
+    pricing: { kicker: 'Pricing', title: 'Free to start, €9.99 to grow.', lead: 'One price per team. 30-day trial on the Team plan.' },
     download: { kicker: 'Download', title: 'Kollab, wherever you work.', lead: 'Browser, phone, Windows, macOS and Linux.' },
     faq: { kicker: 'FAQ', title: 'Answers to the questions we get.' },
     audience: { kicker: "Who it's for", title: 'Made for teams that code together.', lead: 'From 2 to 15 people. Three examples.' },
@@ -585,13 +585,24 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
-  '0.6.27': {
+  '0.6.28': {
     title: 'Planning and your calendars',
     items: [
       'New Planning tab: due dates, sprints and events on one calendar, by month or week',
       'On the right, what is due in the next 7 days, late tasks in red',
       'Link Google Calendar or Outlook in a small window, once, or Apple with its iCal link',
       'Your due dates and sprints sent to a “Kollab” calendar, or through an iCal link you can add anywhere',
+    ],
+  },
+  '0.6.27': {
+    title: 'Clear prices everywhere',
+    items: [
+      'New prices: Team €9.99/month or €7.99/month yearly, Founder €3.99/month (billed yearly)',
+      'Every price shown per month, with the yearly total right below',
+      'New plans window: pick a plan, a summary shows what you pay today and on which date',
+      'Terms of sale: prices, the 30-day trial and the Founder offer rules written out',
+      'Terms of sale: unpaid plans suspended after 7 days, as in the app',
+      'Website: the Free card says one-to-one calls, no Discord',
     ],
   },
   '0.6.26': {

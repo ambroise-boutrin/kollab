@@ -12,10 +12,11 @@ const json = (body: unknown, status = 200) =>
 
 // Offres vendues. Les prix sont créés tout seuls dans Stripe au premier paiement (lookup_key),
 // sauf si un identifiant de prix est donné en secret (STRIPE_PRICE_*).
+// Un prix Stripe ne change pas de montant : nouveau prix = nouvelle lookup_key (suffixe = montant en centimes).
 const OFFERS: Record<string, { env: string; lookup: string; name: string; amount: number; interval: 'month' | 'year' }> = {
-  team_month: { env: 'STRIPE_PRICE_TEAM_MONTH', lookup: 'kollab_team_month', name: 'Kollab Équipe', amount: 1000, interval: 'month' },
-  team_year: { env: 'STRIPE_PRICE_TEAM_YEAR', lookup: 'kollab_team_year', name: 'Kollab Équipe', amount: 10000, interval: 'year' },
-  founder: { env: 'STRIPE_PRICE_FOUNDER', lookup: 'kollab_founder', name: 'Kollab Fondateur', amount: 4900, interval: 'year' },
+  team_month: { env: 'STRIPE_PRICE_TEAM_MONTH', lookup: 'kollab_team_month_999', name: 'Kollab Équipe', amount: 999, interval: 'month' },
+  team_year: { env: 'STRIPE_PRICE_TEAM_YEAR', lookup: 'kollab_team_year_9588', name: 'Kollab Équipe', amount: 9588, interval: 'year' },
+  founder: { env: 'STRIPE_PRICE_FOUNDER', lookup: 'kollab_founder_4788', name: 'Kollab Fondateur', amount: 4788, interval: 'year' },
 }
 
 async function priceFor(stripe: Stripe, offer: string): Promise<string | null> {
