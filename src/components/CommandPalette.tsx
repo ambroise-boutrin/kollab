@@ -190,6 +190,7 @@ export function CommandPalette() {
       { id: 'a-poker', kind: 'action', group: 'Actions', label: 'Lancer un poker planning', icon: 'cards', to: '/sprints?poker=1', words: 'estimer points scrum' },
       { id: 'a-import', kind: 'action', group: 'Actions', label: 'Importer depuis Trello, Notion ou Jira', icon: 'upload', to: '/tableau?importer=1', words: 'import trello notion jira csv json basculer' },
       { id: 'a-invite', kind: 'action', group: 'Actions', label: 'Inviter des membres', icon: 'user', run: () => window.dispatchEvent(new Event('kollab:invite')), words: 'ajouter equipe lien email' },
+      { id: 'a-client', kind: 'action', group: 'Actions', label: 'Partager avec un client', icon: 'share', run: () => window.dispatchEvent(new Event('kollab:share-client')), words: 'client lien lecture seule avancement partager externe' },
       { id: 'a-plans', kind: 'action', group: 'Actions', label: 'Offre et paiement', icon: 'sparkle', run: openPlans, words: 'abonnement payer prix equipe fondateur stripe facture carte' },
       { id: 'p-home', kind: 'page', group: 'Pages', label: 'Accueil', icon: 'home', to: '/', words: 'accueil journee' },
       { id: 'p-board', kind: 'page', group: 'Pages', label: 'Tableau', icon: 'board', to: '/tableau', words: 'kanban' },

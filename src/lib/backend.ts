@@ -1,5 +1,5 @@
 import type { AdminApi } from './admin'
-import type { Billing, NudgeKind, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
+import type { Billing, ClientShare, NudgeKind, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
   id: string
@@ -206,6 +206,13 @@ export interface Backend {
   askUpgrade(reason: NudgeKind): Promise<number>
 
   /** Corbeille du projet ouvert (null si la base ne la connaît pas encore). */
+  /** Lien client du projet ouvert (admins), null s'il n'y en a pas. */
+  clientShare(): Promise<ClientShare | null>
+  /** Crée le lien client s'il n'existe pas, sinon change ce que le client voit. */
+  saveClientShare(opts: { showTasks: boolean; showRoadmap: boolean; noteIds: string[] }): Promise<ClientShare>
+  /** Coupe le lien client : l'adresse ne marche plus. */
+  revokeClientShare(): Promise<void>
+
   listTrash(): Promise<TrashItem[] | null>
   restoreItem(kind: TrashItem['kind'], id: string): Promise<void>
   /** Projets supprimés dont on était admin. */
