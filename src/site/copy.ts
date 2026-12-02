@@ -107,7 +107,7 @@ const fr = {
       { title: 'Lien client', text: 'Ton client suit l’avancement, sans compte.' },
       { title: 'Poker planning', text: 'Tout le monde vote, les cartes se retournent ensemble.' },
       { title: 'Feuille de route', text: 'Sprints et grosses tâches sur une frise.' },
-      { title: 'Échéances', text: 'Retards en rouge, commentaires avec @mentions.' },
+      { title: 'Planning', text: 'Échéances et sprints au mois, avec tes rendez-vous Google, Outlook ou Apple.' },
       { title: 'Export PDF', text: 'Sprints et documents, prêts à envoyer.' },
       { title: 'Écrire à plusieurs', text: 'Chacun voit le curseur des autres.' },
       { title: 'Résumé du lundi', text: 'Ta semaine par email.' },
@@ -121,7 +121,7 @@ const fr = {
     items: [
       { name: 'GitHub', text: 'Relire, approuver, fusionner. La tâche se ferme seule.', color: '#0F0F14' },
       { name: 'Discord', text: 'Tes salons reliés au chat, fichiers compris.', color: '#5865F2' },
-      { name: 'Google', text: 'Connexion en un clic.', color: '#1F5FC4' },
+      { name: 'Google', text: 'Connexion en un clic. Ton agenda dans le Planning.', color: '#1F5FC4' },
       { name: 'Trello', text: 'Ton tableau importé, colonnes et commentaires compris.', color: '#1868DB' },
       { name: 'Notion', text: 'Tes bases deviennent des tâches, tes pages des documents.', color: '#191919' },
       { name: 'Jira', text: 'Tes tickets importés depuis un simple CSV.', color: '#0C66E4' },
@@ -189,7 +189,7 @@ const fr = {
     kicker: 'Feuille de route',
     title: 'Ce qui arrive dans Kollab.',
     cols: [
-      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, dossiers, export PDF', 'Accueil à ranger, hors ligne', 'Import Trello, Notion et Jira', 'Lien client en lecture seule'] },
+      { when: 'Disponible', color: 'k-bg-mint', items: ['Tableau, sprints et poker planning', 'Revues de PR : approuver, fusionner', 'Chat relié aux salons Discord', 'Appels, visio et présence', 'Documents mis en page, dossiers, export PDF', 'Accueil à ranger, hors ligne', 'Import Trello, Notion et Jira', 'Lien client en lecture seule', 'Planning relié à Google, Outlook et Apple'] },
       { when: 'Ensuite', color: 'k-bg-yellow', items: ['Versions des documents', 'Commentaires sur un passage'] },
       { when: 'Plus tard', color: 'k-bg-lilac', items: ['PDF annotés ensemble', 'Tableaux blancs'] },
     ],
@@ -216,7 +216,7 @@ const fr = {
     tabsTitle: 'De la tâche à la fusion.',
     tabsSub: 'Un seul outil au lieu de cinq : tableau, PR, chat, docs et appels.',
     tabs: ['Tâche et PR', 'Tableau', 'Chat', 'Documents', 'Appels', 'Téléphone'],
-    marquee: ['Tâche ↔ PR', 'Kanban', 'Revues de PR', 'Sprints', 'Poker planning', 'Chat', 'Discord', 'Appels', 'Documents', 'Export PDF', 'Lien client', 'Feuille de route', 'Ctrl+K', 'Hors ligne'],
+    marquee: ['Tâche ↔ PR', 'Kanban', 'Revues de PR', 'Sprints', 'Poker planning', 'Chat', 'Discord', 'Appels', 'Documents', 'Export PDF', 'Lien client', 'Planning', 'Feuille de route', 'Ctrl+K', 'Hors ligne'],
     marqueeLabel: 'Ce que fait Kollab',
     statementA: 'Moins d’onglets.',
     statementB: 'Plus de code livré.',
@@ -375,7 +375,7 @@ const en: Copy = {
       { title: 'Client link', text: 'Your client follows progress, no account needed.' },
       { title: 'Planning poker', text: 'Everyone votes, the cards flip together.' },
       { title: 'Roadmap', text: 'Sprints and big tasks on a timeline.' },
-      { title: 'Due dates', text: 'Late tasks in red, comments with @mentions.' },
+      { title: 'Planning', text: 'Due dates and sprints by month, with your Google, Outlook or Apple events.' },
       { title: 'PDF export', text: 'Sprints and documents, ready to send.' },
       { title: 'Write together', text: "Everyone sees each other's cursor." },
       { title: 'Monday summary', text: 'Your week by email.' },
@@ -389,7 +389,7 @@ const en: Copy = {
     items: [
       { name: 'GitHub', text: 'Review, approve, merge. The task closes on its own.', color: '#0F0F14' },
       { name: 'Discord', text: 'Your channels linked to the chat, files included.', color: '#5865F2' },
-      { name: 'Google', text: 'One-click sign-in.', color: '#1F5FC4' },
+      { name: 'Google', text: 'One-click sign-in. Your calendar in Planning.', color: '#1F5FC4' },
       { name: 'Trello', text: 'Your board imported, lists and comments included.', color: '#1868DB' },
       { name: 'Notion', text: 'Databases become tasks, pages become documents.', color: '#191919' },
       { name: 'Jira', text: 'Your tickets imported from a plain CSV.', color: '#0C66E4' },
@@ -457,7 +457,7 @@ const en: Copy = {
     kicker: 'Roadmap',
     title: "What's coming to Kollab.",
     cols: [
-      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, folders, PDF export', 'Arrangeable home, offline mode', 'Import from Trello, Notion and Jira', 'Read-only client link'] },
+      { when: 'Available', color: 'k-bg-mint', items: ['Board, sprints and planning poker', 'PR reviews: approve, merge', 'Chat linked to Discord channels', 'Calls, video and presence', 'Laid-out documents, folders, PDF export', 'Arrangeable home, offline mode', 'Import from Trello, Notion and Jira', 'Read-only client link', 'Planning linked to Google, Outlook and Apple'] },
       { when: 'Next', color: 'k-bg-yellow', items: ['Document versions', 'Comments on a passage'] },
       { when: 'Later', color: 'k-bg-lilac', items: ['PDFs annotated together', 'Whiteboards'] },
     ],
@@ -484,7 +484,7 @@ const en: Copy = {
     tabsTitle: 'From task to merge.',
     tabsSub: 'One tool instead of five: board, PRs, chat, docs and calls.',
     tabs: ['Task and PR', 'Board', 'Chat', 'Documents', 'Calls', 'Phone'],
-    marquee: ['Task ↔ PR', 'Kanban', 'PR reviews', 'Sprints', 'Planning poker', 'Chat', 'Discord', 'Calls', 'Documents', 'PDF export', 'Client link', 'Roadmap', 'Ctrl+K', 'Offline'],
+    marquee: ['Task ↔ PR', 'Kanban', 'PR reviews', 'Sprints', 'Planning poker', 'Chat', 'Discord', 'Calls', 'Documents', 'PDF export', 'Client link', 'Planning', 'Roadmap', 'Ctrl+K', 'Offline'],
     marqueeLabel: 'What Kollab does',
     statementA: 'Fewer tabs.',
     statementB: 'More shipped code.',
@@ -585,6 +585,15 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.29': {
+    title: 'Planning and your calendars',
+    items: [
+      'New Planning tab: due dates, sprints and events on one calendar, by month or week',
+      'On the right, what is due in the next 7 days, late tasks in red',
+      'Link Google Calendar or Outlook in a small window, once, or Apple with its iCal link',
+      'Your due dates and sprints sent to a “Kollab” calendar, or through an iCal link you can add anywhere',
+    ],
+  },
   '0.6.28': {
     title: 'Share a project with a client',
     items: [
