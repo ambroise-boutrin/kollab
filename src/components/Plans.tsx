@@ -258,7 +258,7 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
           <div className="plans-tools">
             <div className="plans-switch" role="group" aria-label="Paiement">
               <button className={yearly ? '' : 'on'} aria-pressed={!yearly} onClick={() => setYearly(false)}>Mensuel</button>
-              <button className={yearly ? 'on' : ''} aria-pressed={yearly} onClick={() => setYearly(true)}>Annuel · 2 mois offerts</button>
+              <button className={yearly ? 'on' : ''} aria-pressed={yearly} onClick={() => setYearly(true)}>Annuel · -20 %</button>
             </div>
             <button className="icon-btn plans-close" aria-label="Fermer" onClick={onClose}><Icon name="close" size={18} /></button>
           </div>
@@ -268,6 +268,7 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
           <section className="plan-card">
             <div className="plan-top"><h3>Gratuit</h3>{billing.plan === 'free' && <span className="plan-tag">Actuelle</span>}</div>
             <div className="plan-price"><b>0 €</b></div>
+            <p className="plan-bill">Pour toujours</p>
             <ul>
               <li>5 membres</li>
               <li>1 Go de fichiers</li>
@@ -279,7 +280,8 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
 
           <section className={`plan-card plan-team${chosen === 'team_month' || chosen === 'team_year' ? ' plan-chosen' : ''}`}>
             <div className="plan-top"><h3>Équipe</h3><span className="plan-tag">{billing.plan === 'team' ? (billing.trialEnd ? `Essai · ${shortDate(billing.trialEnd)}` : 'Actuelle') : billing.trialUsed ? 'Conseillée' : '30 jours offerts'}</span></div>
-            <div className="plan-price"><b>{yearly ? '100 €' : '10 €'}</b><span>{yearly ? 'par an' : 'par mois'}</span></div>
+            <div className="plan-price">{yearly && <s>9,99 €</s>}<b>{yearly ? '7,99 €' : '9,99 €'}</b><span>par mois</span></div>
+            <p className="plan-bill">{yearly ? 'Facturé 95,88 € par an' : 'Sans engagement'}</p>
             <ul>
               <li>25 membres</li>
               <li>20 Go de fichiers</li>
@@ -297,7 +299,8 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
 
           <section className={`plan-card plan-founder${chosen === 'founder' ? ' plan-chosen' : ''}`}>
             <div className="plan-top"><h3>Fondateur</h3><span className="plan-tag">{billing.plan === 'founder' ? 'Actuelle' : `${billing.founderLeft} place${billing.founderLeft > 1 ? 's' : ''}`}</span></div>
-            <div className="plan-price"><b>49 €</b><span>par an</span></div>
+            <div className="plan-price"><b>3,99 €</b><span>par mois</span></div>
+            <p className="plan-bill">Facturé 47,88 € par an · annuel uniquement</p>
             <ul>
               <li>Tout ce qu'a Équipe</li>
               <li>Prix bloqué tant que tu restes</li>
@@ -349,7 +352,7 @@ function LockDialog({ billing, isAdmin, onPay, onClose }: { billing: Billing; is
         </div>
         {isAdmin ? (
           <div className="lock-actions">
-            <button className="btn big" onClick={onPay}>Passer à Équipe · 10 €/mois</button>
+            <button className="btn big" onClick={onPay}>Passer à Équipe · 9,99 €/mois</button>
             <button className="btn soft" onClick={() => { onClose(); navigate('/equipe') }}>Retirer des membres</button>
             <button className="link-btn" onClick={() => { onClose(); openPlans() }}>Voir toutes les offres</button>
           </div>
@@ -384,7 +387,7 @@ function NudgeDialog({ kind, billing, isAdmin, onPay, onPortal, onLater, onClose
   const channels = (workspace?.channels ?? []).slice(0, 3)
   const used = billing.storageUsed ?? 0
   const limit = billing.storageLimit ?? PLAN_LIMITS.free.storageGb * 2 ** 30
-  const price = billing.period === 'year' ? '100 €' : '10 €'
+  const price = billing.period === 'year' ? '95,88 €' : '9,99 €'
   const trialEnd = billing.trialEnd ? new Date(billing.trialEnd) : null
 
   const ask = async () => {
@@ -487,7 +490,7 @@ function NudgeDialog({ kind, billing, isAdmin, onPay, onPortal, onLater, onClose
               {kind === 'storage' && <button className="btn soft" onClick={() => { onClose(); navigate('/documents') }}>Faire du tri</button>}
               <button className="link-btn" onClick={onLater}>Plus tard</button>
             </div>
-            <p className="lock-note">{billing.trialUsed ? 'Puis' : '30 jours offerts, puis'} 10 €/mois. Résiliable en un clic.</p>
+            <p className="lock-note">{billing.trialUsed ? 'Puis' : '30 jours offerts, puis'} 9,99 €/mois. Résiliable en un clic.</p>
           </>
         ) : (
           <>

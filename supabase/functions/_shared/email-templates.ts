@@ -269,7 +269,7 @@ export const samples: Record<TemplateName, D> = (() => {
   const url = 'https://kollab-tan-nu.vercel.app/app'
   const at = '2026-11-25T09:42:00Z'
   const base = { name: 'Léa Martin', email: 'lea.martin@studio.fr', appUrl: url, url, at }
-  const bill = { group: 'Équipe Alpha', plan: 'team', period: 'month', amount: 1000, currency: 'eur', url }
+  const bill = { group: 'Équipe Alpha', plan: 'team', period: 'month', amount: 999, currency: 'eur', url }
   return {
     signup: base, magiclink: base, recovery: base, invite: base,
     email_change_new: { ...base, oldEmail: 'lea@ancien.fr', newEmail: 'lea.martin@studio.fr' },
@@ -284,7 +284,7 @@ export const samples: Record<TemplateName, D> = (() => {
     trial_ending: { ...bill, trialEnd: '2026-11-28T09:00:00Z' },
     payment_succeeded: { ...bill, invoiceUrl: url, periodEnd: '2026-12-25T09:00:00Z' },
     payment_failed: { ...bill, graceUntil: '2026-12-02T09:00:00Z' },
-    renewal_upcoming: { ...bill, plan: 'founder', period: 'year', amount: 4900, renewOn: '2026-12-02T09:00:00Z' },
+    renewal_upcoming: { ...bill, plan: 'founder', period: 'year', amount: 4788, renewOn: '2026-12-02T09:00:00Z' },
     subscription_canceled: { ...bill, endedOn: '2026-11-25T09:00:00Z' },
   }
 })()

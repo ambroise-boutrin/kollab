@@ -220,8 +220,8 @@ const FR: LegalDoc[] = [
           <p>
             Les offres et leurs prix sont indiqués sur la page <a href="/tarifs">Tarifs</a>, en euros. TVA non applicable,
             art. 293 B du CGI : le prix affiché est le prix payé. Le prix applicable est celui affiché au moment de la
-            souscription. Les offres sont vendues par groupe, pas par personne : Équipe à 10 € par mois ou 100 € par an,
-            Fondateur à 49 € par an. L'offre Fondateur est limitée aux 20 premiers groupes et ouverte jusqu'au 30 avril 2027 ;
+            souscription. Les offres sont vendues par groupe, pas par personne : Équipe à 9,99 € par mois, ou 95,88 € par an
+            (soit 7,99 € par mois), Fondateur à 47,88 € par an (soit 3,99 € par mois), payé à l'année uniquement. L'offre Fondateur est limitée aux 20 premiers groupes et ouverte jusqu'au 30 avril 2027 ;
             son prix reste bloqué tant que l'abonnement n'est pas résilié.
           </p>
         ),
@@ -633,7 +633,8 @@ const EN: LegalDoc[] = [
           <p>
             Plans and prices are shown on the <a href="/en/pricing">Pricing</a> page, in euros. VAT not applicable, art. 293 B
             of the French Tax Code: the price shown is the price you pay. The price that applies is the one shown when you
-            subscribe. Plans are sold per group, not per person: Team at €10 a month or €100 a year, Founder at €49 a year.
+            subscribe. Plans are sold per group, not per person: Team at €9.99 a month, or €95.88 a year (€7.99 a
+            month), Founder at €47.88 a year (€3.99 a month), billed yearly only.
             The Founder plan is limited to the first 20 groups and open until April 30, 2027; its price stays locked as long
             as the subscription is not cancelled.
           </p>
