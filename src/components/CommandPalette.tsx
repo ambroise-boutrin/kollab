@@ -194,6 +194,7 @@ export function CommandPalette() {
       { id: 'p-home', kind: 'page', group: 'Pages', label: 'Accueil', icon: 'home', to: '/', words: 'accueil journee' },
       { id: 'p-board', kind: 'page', group: 'Pages', label: 'Tableau', icon: 'board', to: '/tableau', words: 'kanban' },
       { id: 'p-sprints', kind: 'page', group: 'Pages', label: 'Sprints', icon: 'sprint', to: '/sprints', words: 'backlog burndown velocite' },
+      { id: 'p-planning', kind: 'page', group: 'Pages', label: 'Planning', icon: 'calendar', to: '/planning', words: 'calendrier agenda echeances google outlook apple ical' },
       { id: 'p-reviews', kind: 'page', group: 'Pages', label: 'Revues', icon: 'pr', to: '/revues', words: 'pull request github' },
       { id: 'p-chat', kind: 'page', group: 'Pages', label: 'Chat', icon: 'chat', to: '/chat', words: 'messages' },
       { id: 'p-docs', kind: 'page', group: 'Pages', label: 'Documents', icon: 'doc', to: '/documents', words: 'fichiers pdf' },

@@ -1,4 +1,5 @@
 import type { AdminApi } from './admin'
+import type { CalendarApi } from './calendar'
 import type { Billing, NudgeKind, Offer, AppNotification, DiscordChannel, DiscordGuild, DiscordLink, DiscordAccount, EmailInvite, Channel, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, ReactionChange, ActivityItem, Group, Invite, LinkItem, Member, Message, ProfilePatch, Provider, Role, Task, TaskComment } from './types'
 
 export interface User {
@@ -253,6 +254,8 @@ export interface Backend {
   push: PushApi | null
   /** Espace admin de Kollab (les fonctions serveur refusent tout compte non admin). */
   admin: AdminApi
+  /** Agendas reliés (Google, Outlook, iCal) et lien iCal Kollab. */
+  calendars: CalendarApi
 
   setDiscordWebhook(url: string | null): Promise<void>
   notifyDiscord(event: DiscordEvent): Promise<void>
