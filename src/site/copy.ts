@@ -180,7 +180,7 @@ const fr = {
     steps: ['Crée ton compte en 30 secondes.', 'Nomme ton groupe.', 'Paie par carte. Tu arrêtes quand tu veux.'],
     stepsLabel: 'Comment ça marche',
     plans: [
-      { name: 'Gratuit', price: '0 €', per: '', priceYear: '0 €', perYear: '', tag: '', cta: 'Créer mon groupe', tone: 'free', list: ['Jusqu’à 5 membres', '1 Go de fichiers', 'Tableau, sprints, chat, documents', 'Web, téléphone et ordinateur'] },
+      { name: 'Gratuit', price: '0 €', per: '', priceYear: '0 €', perYear: '', tag: '', cta: 'Créer mon groupe', tone: 'free', list: ['Jusqu’à 5 membres', '1 Go de fichiers', 'Tableau, sprints, chat, documents', 'Appels à deux, sans Discord'] },
       { name: 'Équipe', price: '10 €', per: 'par mois', priceYear: '100 €', perYear: 'par an', tag: '30 jours offerts, résiliable en un clic', cta: 'Essayer 30 jours', tone: 'team', list: ['Jusqu’à 25 membres', '20 Go de fichiers', 'Discord relié au chat', 'Appels et visio à plusieurs'] },
       { name: 'Fondateur', price: '49 €', per: 'par an, prix bloqué', priceYear: '49 €', perYear: 'par an, prix bloqué', tag: '20 places', cta: 'Devenir fondateur', tone: 'founder', list: ['Tout ce qu’a Équipe', 'Pour les 20 premières équipes', 'Jusqu’au 30 avril 2027', 'Ton avis compte pour la suite'] },
     ],
@@ -448,7 +448,7 @@ const en: Copy = {
     steps: ['Create your account in 30 seconds.', 'Name your team.', 'Pay by card. Stop whenever you want.'],
     stepsLabel: 'How it works',
     plans: [
-      { name: 'Free', price: '€0', per: '', priceYear: '€0', perYear: '', tag: '', cta: 'Create my team', tone: 'free', list: ['Up to 5 members', '1 GB of files', 'Board, sprints, chat, docs', 'Web, phone and desktop'] },
+      { name: 'Free', price: '€0', per: '', priceYear: '€0', perYear: '', tag: '', cta: 'Create my team', tone: 'free', list: ['Up to 5 members', '1 GB of files', 'Board, sprints, chat, docs', 'One-to-one calls, no Discord'] },
       { name: 'Team', price: '€10', per: 'per month', priceYear: '€100', perYear: 'per year', tag: '30 days free, cancel in one click', cta: 'Try 30 days', tone: 'team', list: ['Up to 25 members', '20 GB of files', 'Discord linked to chat', 'Group calls and video'] },
       { name: 'Founder', price: '€49', per: 'per year, price locked', priceYear: '€49', perYear: 'per year, price locked', tag: '20 spots', cta: 'Become a founder', tone: 'founder', list: ['Everything in Team', 'For the first 20 teams', 'Until April 30, 2027', 'Your feedback shapes Kollab'] },
     ],
@@ -585,6 +585,14 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.27': {
+    title: 'Clear prices everywhere',
+    items: [
+      'Terms of sale: prices, the 30-day trial and the Founder offer rules written out',
+      'Terms of sale: unpaid plans suspended after 7 days, as in the app',
+      'Website: the Free card says one-to-one calls, no Discord',
+    ],
+  },
   '0.6.26': {
     title: 'Plans in plain sight',
     items: [
