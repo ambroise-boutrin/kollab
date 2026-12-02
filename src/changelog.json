@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.6.27",
+    "date": "2026-12-02",
+    "title": "Partager un projet avec un client",
+    "items": [
+      "« Partager avec un client » sur l'accueil : un lien secret, en lecture seule, sans compte",
+      "Ton client voit l'avancement du sprint, ce qui est livré, en cours et les prochaines étapes",
+      "Tu choisis ce qu'il voit : tâches, prochaines étapes, documents. Jamais le chat ni l'équipe",
+      "Couper le lien en un clic : l'ancienne adresse ne marche plus"
+    ]
+  },
+  {
     "version": "0.6.26",
     "date": "2026-12-01",
     "title": "Les offres bien en vue",

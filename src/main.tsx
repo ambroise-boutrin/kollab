@@ -23,11 +23,13 @@ const installed =
 const { pathname, search, hash } = window.location
 const inApp = pathname === '/app' || pathname.startsWith('/app/')
 const invited = new URLSearchParams(search).has('invitation')
+// Lien client (/c/<jeton>) : page en lecture seule, sans compte, ni vitrine ni outil.
+const clientToken = IS_TAURI ? null : (/^\/c\/([A-Za-z0-9_-]{4,64})\/?$/.exec(pathname)?.[1] ?? null)
 // Web : anciens liens d'invitation (/?invitation=…) et PWA installée, direction l'outil sous /app.
-if (!IS_TAURI && !inApp && (installed || invited)) {
+if (!IS_TAURI && !inApp && !clientToken && (installed || invited)) {
   window.history.replaceState(null, '', `/app/${search}${hash}`)
 }
-const showApp = IS_TAURI || inApp || installed || invited
+const showApp = !clientToken && (IS_TAURI || inApp || installed || invited)
 
 // Le site propose « Installer l'app » : on garde l'invitation du navigateur, qui arrive parfois avant le site.
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -38,6 +40,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 const AppRoot = lazy(() => import('./AppRoot'))
 const Site = lazy(() => import('./site/Site'))
 const GitHubDone = lazy(() => import('./GitHubDone'))
+const ClientPage = lazy(() => import('./client/ClientPage'))
 // Petite fenêtre de connexion GitHub ouverte par l'app : pas d'app complète dedans.
 const ghPopup = new URLSearchParams(search).has('gh-popup')
 
@@ -54,6 +57,6 @@ trackViewport()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Suspense fallback={null}>{ghPopup ? <GitHubDone /> : showApp ? <AppRoot installed={installed} /> : <Site />}</Suspense>
+    <Suspense fallback={null}>{clientToken ? <ClientPage token={clientToken} /> : ghPopup ? <GitHubDone /> : showApp ? <AppRoot installed={installed} /> : <Site />}</Suspense>
   </StrictMode>,
 )
