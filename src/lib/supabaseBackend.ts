@@ -6,7 +6,8 @@ import { disablePush } from './push'
 import { CGU_VERSION } from './legal'
 import { guessNoteKind } from './noteKinds'
 import type { AdminGroup, AdminLogItem, AdminOverview, AdminUser } from './admin'
-import type { AppNotification, Attachment, Billing, Channel, DiscordChannel, DiscordLink, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
+import type { CalendarEvent, CalendarLink } from './calendar'
+import type { AppNotification, Attachment, Billing, Channel, ClientShare, DiscordChannel, DiscordLink, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
 import { PRESENCE, legacyPresence } from './types'
 
 interface TaskRow {
@@ -171,6 +172,23 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
   let liveChannel: ReturnType<typeof sb.channel> | null = null
   let chatReady = false
   const redirectTo = `${window.location.origin}${APP_BASE}`
+
+  async function listCalendars(): Promise<CalendarLink[]> {
+    const { data, error } = await sb.from('calendar_links').select('id, provider, label, account, color, show, push, last_error').order('created_at')
+    // Base pas encore à jour : aucun agenda, sans erreur.
+    if (error) return []
+    return (data ?? []).map((r) => ({ id: r.id, provider: r.provider, label: r.label, account: r.account, color: r.color, show: r.show, push: r.push, error: r.last_error }))
+  }
+
+  /** Fonction serveur « calendar » : seule à lire les accès aux agendas, chiffrés dans la base. */
+  async function calFn<T = Record<string, unknown>>(body: Record<string, unknown>): Promise<T> {
+    const { data, error } = await sb.functions.invoke('calendar', { body })
+    if (error) {
+      const msg = await (error as { context?: Response }).context?.json?.().then((j: { error?: string }) => j.error).catch(() => undefined)
+      throw new Error(msg ?? 'Les agendas ne répondent pas pour le moment')
+    }
+    return data as T
+  }
 
   /** Fonction serveur « github » : seule à lire le jeton, chiffré dans la base. */
   async function ghFn<T = Record<string, unknown>>(body: Record<string, unknown>): Promise<T> {
@@ -931,6 +949,23 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return data as number
     },
 
+    async clientShare() {
+      const { data, error } = await sb.rpc('client_share_get', { gid: groupId })
+      if (error) return null
+      return (data ?? null) as ClientShare | null
+    },
+
+    async saveClientShare(o) {
+      const { data, error } = await sb.rpc('client_share_save', { gid: groupId, p_show_tasks: o.showTasks, p_show_roadmap: o.showRoadmap, p_note_ids: o.noteIds })
+      if (error || !data) throw new Error(error?.code === 'PGRST202' ? 'Le partage client n’est pas encore activé sur le serveur' : 'Impossible de créer le lien pour le moment')
+      return data as ClientShare
+    },
+
+    async revokeClientShare() {
+      const { error } = await sb.rpc('client_share_revoke', { gid: groupId })
+      if (error) throw new Error('Impossible de couper le lien pour le moment')
+    },
+
     async listTrash() {
       const { data, error } = await sb.rpc('list_trash', { gid: groupId })
       if (error) return null
@@ -1117,6 +1152,44 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
 
     async setDiscordWebhook(webhook) {
       must(await sb.rpc('set_discord_webhook', { gid: groupId, webhook }))
+    },
+
+    calendars: {
+      list: listCalendars,
+      async ready() {
+        return calFn<{ google: boolean; microsoft: boolean }>({ action: 'ready' }).catch(() => ({ google: false, microsoft: false }))
+      },
+      async connect(provider) {
+        const before = (await listCalendars()).filter((l) => l.provider === provider).length
+        const { url: start } = await calFn<{ url: string }>({ action: 'start', provider })
+        const name = provider === 'google' ? 'Google Agenda' : 'Outlook'
+        await oauthWindow(start, async () => (await listCalendars()).filter((l) => l.provider === provider).length > before, name)
+      },
+      async addIcal(link, label) {
+        await calFn({ action: 'ical', url: link, label })
+      },
+      async update(id, patch) {
+        must(await sb.from('calendar_links').update(patch).eq('id', id))
+        if (patch.push !== undefined) await calFn({ action: 'sync' }).catch(() => undefined)
+      },
+      async remove(id) {
+        await calFn({ action: 'remove', id })
+      },
+      async events(from, to) {
+        const r = await calFn<{ events: CalendarEvent[] }>({ action: 'events', from, to })
+        return r.events ?? []
+      },
+      async feedUrl() {
+        let { data } = await sb.from('calendar_feeds').select('token').maybeSingle()
+        if (!data) {
+          const { data: { user } } = await sb.auth.getUser()
+          data = must(await sb.from('calendar_feeds').insert({ user_id: user?.id }).select('token').single())
+        }
+        return `${url}/functions/v1/calendar/feed/${data!.token}.ics`
+      },
+      async sync() {
+        await calFn({ action: 'sync' })
+      },
     },
 
     admin: {

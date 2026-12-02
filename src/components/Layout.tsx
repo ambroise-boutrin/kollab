@@ -17,6 +17,7 @@ import { Popover } from './Popover'
 import { ProjectMark } from './ProjectMark'
 import { NotificationBell, usePushOpen } from './Notifications'
 import { InviteDialog } from './InviteDialog'
+import { ShareClientHost, openShareClient } from './ShareClientDialog'
 import { CommandPalette, openSearch } from './CommandPalette'
 import { CallProvider } from '../lib/calls'
 import { CallButtons, CallLayer } from './Call'
@@ -31,6 +32,7 @@ const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
   { to: '/', label: 'Accueil', icon: 'home' },
   { to: '/tableau', label: 'Tableau', icon: 'board' },
   { to: '/sprints', label: 'Sprints', icon: 'sprint', more: true },
+  { to: '/planning', label: 'Planning', icon: 'calendar', more: true },
   { to: '/feuille-de-route', label: 'Feuille de route', icon: 'route', more: true },
   { to: '/revues', label: 'Revues', icon: 'pr', more: true },
   { to: '/chat', label: 'Chat', icon: 'chat' },
@@ -127,6 +129,7 @@ export function MembersStack() {
   const shown = sorted.filter((m) => online.includes(m.id)).slice(0, 5)
   const rest = sorted.length - shown.length
   const onlineCount = workspace.members.filter((m) => online.includes(m.id)).length
+  const admin = (workspace.members.find((m) => m.id === user?.id) ?? workspace.members[0])?.role === 'admin'
   const row = (m: Member) => {
     const on = online.includes(m.id)
     return (
@@ -162,6 +165,11 @@ export function MembersStack() {
           <button role="menuitem" className="pop-item" onClick={() => { close(); window.dispatchEvent(new Event('kollab:invite')) }}>
             <Icon name="plus" size={18} /> Inviter
           </button>
+          {admin && (
+            <button role="menuitem" className="pop-item" onClick={() => { close(); openShareClient() }}>
+              <Icon name="share" size={18} /> Partager avec un client
+            </button>
+          )}
           <button role="menuitem" className="pop-item" onClick={() => { close(); navigate('/equipe') }}>
             <Icon name="group" size={18} /> Voir l'équipe
           </button>
@@ -384,6 +392,7 @@ export function Layout() {
 
       {creating && <NewProjectDialog mode={creating} onClose={() => setCreating(null)} />}
       {inviting && workspace && <InviteOrNudge onClose={() => setInviting(false)} />}
+      {workspace && <ShareClientHost />}
       {account && <PhoneAccount onClose={() => setAccount(false)} />}
       {!DEMO_SESSION && <AppTour />}
       <DesktopMenu onNewProject={openNew} />

@@ -1,6 +1,6 @@
 [
   {
-    "version": "0.6.28",
+    "version": "0.6.30",
     "date": "2026-12-02",
     "title": "Une vraie app iPhone",
     "items": [
@@ -9,6 +9,28 @@
       "Tableau : sélecteur de statut comme sur iOS, tâches en liste",
       "Fiche tâche rangée comme les Réglages, chat comme Messages",
       "Plus de pastilles, de pilules ni de gros blocs violets sur téléphone"
+    ]
+  },
+  {
+    "version": "0.6.29",
+    "date": "2026-12-02",
+    "title": "Le Planning et tes agendas",
+    "items": [
+      "Nouvel onglet Planning : échéances, sprints et rendez-vous sur un calendrier, au mois ou à la semaine",
+      "À droite, ce qui est à rendre dans les 7 jours, retards en rouge",
+      "Relie Google Agenda ou Outlook dans une petite fenêtre, une seule fois, ou Apple par son lien iCal",
+      "Tes échéances et les sprints envoyés dans un agenda « Kollab », ou par un lien iCal à ajouter partout"
+    ]
+  },
+  {
+    "version": "0.6.28",
+    "date": "2026-12-02",
+    "title": "Partager un projet avec un client",
+    "items": [
+      "« Partager avec un client » sur l'accueil : un lien secret, en lecture seule, sans compte",
+      "Ton client voit l'avancement du sprint, ce qui est livré, en cours et les prochaines étapes",
+      "Tu choisis ce qu'il voit : tâches, prochaines étapes, documents. Jamais le chat ni l'équipe",
+      "Couper le lien en un clic : l'ancienne adresse ne marche plus"
     ]
   },
   {
