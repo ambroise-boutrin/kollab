@@ -232,91 +232,111 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
   billing: Billing; groupName: string; isAdmin: boolean; chosen: Offer | null
   onPay: (o: Offer) => Promise<void>; onPortal: () => Promise<void>; onClose: () => void
 }) {
-  const [yearly, setYearly] = useState(chosen === 'team_year')
-  const [busy, setBusy] = useState<Offer | null>(null)
+  const paid = billing.plan !== 'free'
+  const founderOpen = billing.founderLeft > 0 && Date.now() < Date.UTC(2027, 4, 1)
+  // Offre cochée : celle venue du site, sinon l'offre payée, sinon Équipe (la plus courante).
+  const [sel, setSel] = useState<Plan>(chosen === 'founder' ? 'founder' : chosen ? 'team' : paid ? billing.plan : 'team')
+  const [yearly, setYearly] = useState(chosen ? chosen === 'team_year' : billing.period === 'year')
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-  const paid = billing.plan !== 'free'
-  const founderOpen = billing.founderLeft > 0 && Date.now() < Date.UTC(2027, 4, 1)
-  const go = async (o: Offer) => {
-    setBusy(o)
-    await onPay(o)
-    setBusy(null)
+
+  const offer: Offer | null = sel === 'team' ? (yearly ? 'team_year' : 'team_month') : sel === 'founder' ? 'founder' : null
+  const go = async () => {
+    if (!offer) return
+    setBusy(true)
+    await onPay(offer)
+    setBusy(false)
   }
+
+  // Récap : ce que le groupe paie, et quand.
+  const trial = sel === 'team' && !billing.trialUsed
+  const firstDay = shortDate(new Date(Date.now() + 30 * 86400e3).toISOString()).replace(/^1 /, '1er ')
+  const amount = sel === 'founder' ? '47,88 €' : yearly ? '95,88 €' : '9,99 €'
+  const every = sel === 'team' && !yearly ? 'chaque mois' : 'chaque année'
+  const title = sel === 'free' ? 'Gratuit' : sel === 'founder' ? 'Fondateur · à l’année' : `Équipe · ${yearly ? 'à l’année' : 'au mois'}`
+
+  let action: ReactNode
+  if (!isAdmin) action = <button className="btn plans-pay" disabled>Seul un admin peut payer</button>
+  else if (paid) action = <button className="btn plans-pay" onClick={() => void onPortal()}>{sel === billing.plan ? 'Gérer l’abonnement' : 'Changer depuis l’abonnement'}</button>
+  else if (sel === 'free') action = <button className="btn plans-pay" disabled>Offre actuelle</button>
+  else if (sel === 'founder' && !founderOpen) action = <button className="btn plans-pay" disabled>Fondateur complet</button>
+  else action = <button className="btn plans-pay" disabled={busy} onClick={() => void go()}>{busy ? 'Ouverture…' : trial ? 'Essayer 30 jours' : 'Continuer vers le paiement'}</button>
+
+  const row = (plan: Plan, name: string, info: string, price: ReactNode, tag?: string, off = false) => (
+    <label className={`plans-row plans-row-${plan}${sel === plan ? ' on' : ''}${off ? ' off' : ''}`}>
+      <input type="radio" name="plans-offre" checked={sel === plan} disabled={off} onChange={() => setSel(plan)} />
+      <span className="plans-row-text"><b>{name}{tag && <em>{tag}</em>}</b><span>{info}</span></span>
+      <span className="plans-row-price">{price}</span>
+    </label>
+  )
 
   return createPortal(
     <div className="modal-back sheet-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">
         <div className="plans-head">
           <div>
-            <h2 id="plans-title">{chosen ? `Dernière étape : l’offre de ${groupName}` : 'Choisis l\'offre du groupe'}</h2>
-            <p className="muted">{groupName} · {billing.members} membre{billing.members > 1 ? 's' : ''} · offre {PLAN_NAME[billing.plan]}</p>
+            <h2 id="plans-title">{chosen ? `Dernière étape : l’offre de ${groupName}` : `Choisis l’offre de ${groupName}`}</h2>
+            <p className="muted">{billing.members} membre{billing.members > 1 ? 's' : ''} · offre {PLAN_NAME[billing.plan]} aujourd’hui</p>
           </div>
-          <div className="plans-tools">
-            <div className="plans-switch" role="group" aria-label="Paiement">
-              <button className={yearly ? '' : 'on'} aria-pressed={!yearly} onClick={() => setYearly(false)}>Mensuel</button>
-              <button className={yearly ? 'on' : ''} aria-pressed={yearly} onClick={() => setYearly(true)}>Annuel · -20 %</button>
+          <button className="icon-btn plans-close" aria-label="Fermer" onClick={onClose}><Icon name="close" size={18} /></button>
+        </div>
+
+        <div className="plans-body">
+          <div className="plans-list">
+            <div className={`plans-team${sel === 'team' ? ' on' : ''}`}>
+              {row('team', 'Équipe', '25 membres · 20 Go · Discord · appels à plusieurs',
+                <>{yearly && <s>9,99 €</s>}<b>{yearly ? '7,99 €' : '9,99 €'}</b><small>/mois</small></>,
+                billing.plan === 'team' ? (billing.trialEnd ? `Essai · ${shortDate(billing.trialEnd)}` : 'Actuelle') : billing.trialUsed ? undefined : '30 jours offerts')}
+              {sel === 'team' && (
+                <div className="plans-period" role="group" aria-label="Paiement">
+                  <button className={yearly ? '' : 'on'} aria-pressed={!yearly} onClick={() => setYearly(false)}><span className="wide">Chaque mois · </span>9,99 €<span className="narrow"> /mois</span></button>
+                  <button className={yearly ? 'on' : ''} aria-pressed={yearly} onClick={() => setYearly(true)}><span className="wide">Chaque année · 95,88 € · </span><span className="narrow">Annuel </span>-20 %</button>
+                </div>
+              )}
             </div>
-            <button className="icon-btn plans-close" aria-label="Fermer" onClick={onClose}><Icon name="close" size={18} /></button>
+            {row('founder', 'Fondateur', 'Tout Équipe, prix bloqué · payé à l’année',
+              <><b>3,99 €</b><small>/mois</small></>,
+              billing.plan === 'founder' ? 'Actuelle' : founderOpen ? `${billing.founderLeft} place${billing.founderLeft > 1 ? 's' : ''} sur 20` : 'Complet',
+              !founderOpen && billing.plan !== 'founder')}
+            {row('free', 'Gratuit', '5 membres · 1 Go · appels à deux · sans Discord', <b>0 €</b>, billing.plan === 'free' ? 'Actuelle' : undefined)}
           </div>
-        </div>
 
-        <div className="plans-grid">
-          <section className="plan-card">
-            <div className="plan-top"><h3>Gratuit</h3>{billing.plan === 'free' && <span className="plan-tag">Actuelle</span>}</div>
-            <div className="plan-price"><b>0 €</b></div>
-            <p className="plan-bill">Pour toujours</p>
-            <ul>
-              <li>5 membres</li>
-              <li>1 Go de fichiers</li>
-              <li>Tableau, sprints, chat, documents</li>
-              <li className="muted">Sans Discord ni appels de groupe</li>
-            </ul>
-            <button className="btn soft" disabled>{billing.plan === 'free' ? 'Offre actuelle' : 'Inclus'}</button>
-          </section>
-
-          <section className={`plan-card plan-team${chosen === 'team_month' || chosen === 'team_year' ? ' plan-chosen' : ''}`}>
-            <div className="plan-top"><h3>Équipe</h3><span className="plan-tag">{billing.plan === 'team' ? (billing.trialEnd ? `Essai · ${shortDate(billing.trialEnd)}` : 'Actuelle') : billing.trialUsed ? 'Conseillée' : '30 jours offerts'}</span></div>
-            <div className="plan-price">{yearly && <s>9,99 €</s>}<b>{yearly ? '7,99 €' : '9,99 €'}</b><span>par mois</span></div>
-            <p className="plan-bill">{yearly ? 'Facturé 95,88 € par an' : 'Sans engagement'}</p>
-            <ul>
-              <li>25 membres</li>
-              <li>20 Go de fichiers</li>
-              <li>Discord relié au chat</li>
-              <li>Appels et visio à plusieurs</li>
-            </ul>
-            {paid ? (
-              <button className="btn plan-btn-light" disabled={!isAdmin} onClick={() => void onPortal()}>Gérer l'abonnement</button>
+          <aside className="plans-recap" aria-live="polite">
+            <div className="plans-recap-head"><span>Ce que tu paies</span><b>{title}</b></div>
+            {sel === 'free' ? (
+              <div className="plans-recap-lines"><div><span>Chaque mois</span><b className="ok">0 €</b></div></div>
+            ) : paid ? (
+              <div className="plans-recap-lines">
+                <div><span>Offre actuelle</span><b>{PLAN_NAME[billing.plan]}</b></div>
+                {billing.periodEnd && <div><span>Prochain paiement</span><b>{shortDate(billing.periodEnd)}</b></div>}
+              </div>
             ) : (
-              <button className="btn plan-btn-light" disabled={!isAdmin || busy !== null} onClick={() => void go(yearly ? 'team_year' : 'team_month')}>
-                {busy === 'team_month' || busy === 'team_year' ? 'Ouverture…' : billing.trialUsed ? 'Passer à Équipe' : 'Essayer 30 jours'}
-              </button>
+              <div className="plans-recap-lines">
+                <div><span>Aujourd’hui</span><b className={trial ? 'ok' : ''}>{trial ? '0 €' : amount}</b></div>
+                {trial && <div className="wide"><span>Essai gratuit</span><b>30 jours</b></div>}
+                <i />
+                {trial ? <div><span>Le {firstDay}</span><b>{amount}</b></div> : null}
+                <div className={`soft${trial ? ' wide' : ''}`}><span>Puis</span><span>{amount} {every}</span></div>
+              </div>
             )}
-          </section>
-
-          <section className={`plan-card plan-founder${chosen === 'founder' ? ' plan-chosen' : ''}`}>
-            <div className="plan-top"><h3>Fondateur</h3><span className="plan-tag">{billing.plan === 'founder' ? 'Actuelle' : `${billing.founderLeft} place${billing.founderLeft > 1 ? 's' : ''}`}</span></div>
-            <div className="plan-price"><b>3,99 €</b><span>par mois</span></div>
-            <p className="plan-bill">Facturé 47,88 € par an · annuel uniquement</p>
-            <ul>
-              <li>Tout ce qu'a Équipe</li>
-              <li>Prix bloqué tant que tu restes</li>
-              <li>Jusqu'au 30 avril 2027</li>
-              <li>Ton avis compte pour la suite</li>
-            </ul>
-            <button className="btn dark" disabled={!isAdmin || paid || !founderOpen || busy !== null} onClick={() => void go('founder')}>
-              {busy === 'founder' ? 'Ouverture…' : founderOpen ? 'Devenir fondateur' : 'Complet'}
-            </button>
-          </section>
+            <p className="plans-recap-note">
+              {sel === 'free' ? (paid ? 'Pour revenir à Gratuit, résilie l’abonnement : rien n’est supprimé.' : 'Jusqu’à 5 membres. Passe à Équipe quand il en faut plus.')
+                : paid ? 'Changement d’offre, factures et carte dans ton abonnement.'
+                : trial ? `Carte demandée maintenant, rien n’est prélevé avant le ${firstDay}. Résiliable en un clic, même pendant l’essai.`
+                : sel === 'founder' ? 'Prix bloqué tant que tu restes. Résiliable en un clic.'
+                : 'Renouvellement automatique. Résiliable en un clic.'}
+            </p>
+            {action}
+            <span className="plans-recap-foot">
+              Paiement sécurisé par Stripe
+              {isAdmin && billing.hasCustomer && !paid && <> · <button className="link-btn" onClick={() => void onPortal()}>Factures</button></>}
+            </span>
+          </aside>
         </div>
-
-        <p className="plans-foot muted">
-          {isAdmin ? (billing.trialUsed ? 'Renouvellement automatique. Résiliable en un clic, depuis Réglages.' : '30 jours offerts, puis renouvellement automatique. Résiliable en un clic, avant ou après l’essai.') : 'Seul un admin du groupe peut changer l’offre.'}
-          {isAdmin && billing.hasCustomer && <> · <button className="link-btn" onClick={() => void onPortal()}>Factures et carte</button></>}
-        </p>
       </div>
     </div>,
     document.body,

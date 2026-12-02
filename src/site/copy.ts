@@ -590,6 +590,7 @@ export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = 
     items: [
       'New prices: Team €9.99/month or €7.99/month yearly, Founder €3.99/month (billed yearly)',
       'Every price shown per month, with the yearly total right below',
+      'New plans window: pick a plan, a summary shows what you pay today and on which date',
       'Terms of sale: prices, the 30-day trial and the Founder offer rules written out',
       'Terms of sale: unpaid plans suspended after 7 days, as in the app',
       'Website: the Free card says one-to-one calls, no Discord',
