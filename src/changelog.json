@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.6.30",
+    "date": "2026-12-02",
+    "title": "Une vraie app iPhone",
+    "items": [
+      "Téléphone : look d'app iPhone, avec fond gris, listes blanches groupées et grands titres",
+      "Accueil : tuiles façon Rappels et ronds de statut qui se remplissent",
+      "Tableau : sélecteur de statut comme sur iOS, tâches en liste",
+      "Fiche tâche rangée comme les Réglages, chat comme Messages",
+      "Plus de pastilles, de pilules ni de gros blocs violets sur téléphone"
+    ]
+  },
+  {
     "version": "0.6.29",
     "date": "2026-12-02",
     "title": "Le Planning et tes agendas",
