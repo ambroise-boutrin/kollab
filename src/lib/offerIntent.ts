@@ -10,9 +10,9 @@ const OFFERS: Offer[] = ['team_month', 'team_year', 'founder']
 const TTL = 3 * 24 * 3600e3
 
 export const OFFER_LABEL: Record<Offer, string> = {
-  team_month: 'Équipe · 10 € par mois · 30 jours offerts',
-  team_year: 'Équipe · 100 € par an · 30 jours offerts',
-  founder: 'Fondateur · 49 € par an',
+  team_month: 'Équipe · 9,99 € par mois · 30 jours offerts',
+  team_year: 'Équipe · 7,99 € par mois, facturé 95,88 € par an · 30 jours offerts',
+  founder: 'Fondateur · 3,99 € par mois, facturé 47,88 € par an',
 }
 
 /** Lit ?offre= dans l'adresse, la garde, puis la retire de l'adresse. */

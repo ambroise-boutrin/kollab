@@ -2,7 +2,9 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -15,7 +17,18 @@
       /* Fond posé avant le JS : pas d'éclair blanc au chargement. */
       html, body { background: #F5F6FA; margin: 0; }
       @media (prefers-color-scheme: dark) { html, body { background: #13141C; } }
+      /* Le texte du site est déjà dans la page (scripts/seo.mjs) : caché quand c'est l'outil qui s'ouvre. */
+      .k-tool #root[data-ssr] { visibility: hidden; }
     </style>
+    <script>
+      // Même règle que main.tsx : bureau, PWA installée, /app, invitation ou fenêtre GitHub ouvrent l'outil.
+      (function () {
+        var l = location, q = l.search
+        if ('__TAURI_INTERNALS__' in window || /^\/app(\/|$)/.test(l.pathname) || /[?&](invitation|gh-popup)(=|&|$)/.test(q) ||
+          (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true)
+          document.documentElement.classList.add('k-tool')
+      })()
+    </script>
     <title>Kollab</title>
   </head>
   <body>

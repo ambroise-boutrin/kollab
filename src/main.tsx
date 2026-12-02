@@ -1,5 +1,5 @@
 import { StrictMode, Suspense, lazy } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { IS_TAURI } from './lib/base'
 import { startUpdates } from './lib/updates'
 import { blockPinchZoom, trackViewport } from './lib/viewport'
@@ -55,8 +55,16 @@ if (showApp) {
 startUpdates()
 trackViewport()
 
-createRoot(document.getElementById('root')!).render(
+const rootEl = document.getElementById('root')!
+const tree = (
   <StrictMode>
     <Suspense fallback={null}>{clientToken ? <ClientPage token={clientToken} /> : ghPopup ? <GitHubDone /> : showApp ? <AppRoot installed={installed} /> : <Site />}</Suspense>
-  </StrictMode>,
+  </StrictMode>
 )
+// Les pages du site arrivent déjà rendues (scripts/seo.mjs) : React reprend ce HTML au lieu de l'effacer.
+if (rootEl.hasAttribute('data-ssr') && !clientToken && !ghPopup && !showApp) hydrateRoot(rootEl, tree)
+else {
+  rootEl.removeAttribute('data-ssr')
+  rootEl.textContent = ''
+  createRoot(rootEl).render(tree)
+}
