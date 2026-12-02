@@ -2,7 +2,7 @@ import { newId, type Backend, type RoomEvent, type TrashItem, type GroupSetup, t
 import { guessNoteKind } from './noteKinds'
 import { demoAdmin } from './demoAdmin'
 import { demoCalendars } from './demoCalendars'
-import type { ActivityItem, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Folder, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
+import type { ActivityItem, ClientShare, ClientView, DiscordAccount, Attachment, Channel, DiscordChannel, DiscordGuild, DiscordLink, AppNotification, EmailInvite, DocumentItem, Folder, Note, Sprint, Invite, ReactionChange, LinkItem, Member, Message, Provider, Task, TaskComment } from './types'
 
 /**
  * Mode démo : tout est stocké dans le navigateur. Plusieurs onglets ouverts
@@ -41,6 +41,8 @@ interface DemoState {
   noteStates?: Record<string, string>
   /** Discord simulé : serveur et salons reliés. */
   discord?: { guild: DiscordGuild | null; links: DiscordLink[]; account?: DiscordAccount | null }
+  /** Lien client du projet ouvert. */
+  clientShare?: ClientShare | null
 }
 
 const DEMO_DISCORD: DiscordChannel[] = [
@@ -760,6 +762,26 @@ export const demoBackend: Backend = {
     return 1
   },
 
+  async clientShare() {
+    return read().clientShare ?? null
+  },
+
+  async saveClientShare(o) {
+    const s = update((s) => {
+      const prev = s.clientShare
+      s.clientShare = prev
+        ? { ...prev, ...o }
+        : { token: 'demo', ...o, views: 0, lastViewedAt: null, createdAt: new Date().toISOString() }
+    })
+    return s.clientShare!
+  },
+
+  async revokeClientShare() {
+    update((s) => {
+      s.clientShare = null
+    })
+  },
+
   async listTrash() {
     return read().trash ?? []
   },
@@ -1082,4 +1104,32 @@ export const demoBackend: Backend = {
       s.discord = { guild: d.guild, links: d.links.filter((l) => l.channelId !== channelId) }
     })
   },
+}
+
+/** Démo : ce que voit le client derrière le lien /c/demo (même navigateur). */
+export function demoClientView(): ClientView | null {
+  const s = read()
+  const share = s.clientShare
+  const w = s.workspace
+  if (!share || !w) return null
+  const notes = w.notes.filter((n) => share.noteIds.includes(n.id))
+  return {
+    project: { id: w.group.id, name: w.group.name, color: w.group.color ?? null, logoUrl: w.group.logoUrl ?? null },
+    showTasks: share.showTasks,
+    showRoadmap: share.showRoadmap,
+    sprints: w.sprints.map((x) => ({ id: x.id, name: x.name, goal: x.goal, startsOn: x.startsOn, endsOn: x.endsOn, status: x.status })),
+    tasks: share.showTasks
+      ? w.tasks.map((t) => ({ id: t.id, title: t.title, status: t.status, points: t.points, sprintId: t.sprintId ?? null, doneAt: t.doneAt ?? null, dueOn: t.dueOn ?? null }))
+      : [],
+    notes: notes.map((n) => ({ id: n.id, title: n.title, kind: n.kind ?? 'page', updatedAt: n.updatedAt })),
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+/** Démo : contenu Yjs d'un document partagé. */
+export function demoClientNote(id: string): { title: string; ystate: string; preview: string } | null {
+  const s = read()
+  if (!s.clientShare?.noteIds.includes(id)) return null
+  const n = s.workspace?.notes.find((x) => x.id === id)
+  return n ? { title: n.title, ystate: s.noteStates?.[id] ?? '', preview: n.preview } : null
 }

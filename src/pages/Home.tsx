@@ -5,6 +5,7 @@ import { LinksCard } from '../components/LinksCard'
 import { MembersStack } from '../components/Layout'
 import { NotificationBell } from '../components/Notifications'
 import { openInvite } from './Group'
+import { openShareClient } from '../components/ShareClientDialog'
 import { PrStatus } from '../components/PrLink'
 import { DockToggle } from '../components/Dock'
 import { Icon } from '../components/Icon'
@@ -215,6 +216,7 @@ export function Home() {
           <NotificationBell />
           <DockToggle />
           <button className="icon-btn hide-phone" aria-label="Organiser l'accueil" title="Organiser l'accueil" aria-pressed={editing} onClick={() => setEditing(!editing)}><Icon name="layout" size={20} /></button>
+          {me?.role === 'admin' && <button className="btn client-btn" onClick={openShareClient}>Partager<span className="hide-phone"> avec un client</span></button>}
           <button className="btn" onClick={openInvite}>Inviter<span className="hide-phone"> des membres</span></button>
         </div>
       </header>

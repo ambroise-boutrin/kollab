@@ -7,7 +7,7 @@ import { CGU_VERSION } from './legal'
 import { guessNoteKind } from './noteKinds'
 import type { AdminGroup, AdminLogItem, AdminOverview, AdminUser } from './admin'
 import type { CalendarEvent, CalendarLink } from './calendar'
-import type { AppNotification, Attachment, Billing, Channel, DiscordChannel, DiscordLink, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
+import type { AppNotification, Attachment, Billing, Channel, ClientShare, DiscordChannel, DiscordLink, DocumentItem, Folder, FolderColor, Note, NoteKind, Sprint, Invite, ReactionChange, LinkItem, Member, Message, PresenceStatus, Provider, Role, Task } from './types'
 import { PRESENCE, legacyPresence } from './types'
 
 interface TaskRow {
@@ -947,6 +947,23 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const { data, error } = await sb.rpc('ask_upgrade', { gid: groupId, reason })
       if (error) throw new Error('Impossible de prévenir l’admin pour le moment')
       return data as number
+    },
+
+    async clientShare() {
+      const { data, error } = await sb.rpc('client_share_get', { gid: groupId })
+      if (error) return null
+      return (data ?? null) as ClientShare | null
+    },
+
+    async saveClientShare(o) {
+      const { data, error } = await sb.rpc('client_share_save', { gid: groupId, p_show_tasks: o.showTasks, p_show_roadmap: o.showRoadmap, p_note_ids: o.noteIds })
+      if (error || !data) throw new Error(error?.code === 'PGRST202' ? 'Le partage client n’est pas encore activé sur le serveur' : 'Impossible de créer le lien pour le moment')
+      return data as ClientShare
+    },
+
+    async revokeClientShare() {
+      const { error } = await sb.rpc('client_share_revoke', { gid: groupId })
+      if (error) throw new Error('Impossible de couper le lien pour le moment')
     },
 
     async listTrash() {

@@ -355,3 +355,25 @@ export interface Note {
   createdAt: string
   updatedAt: string
 }
+
+/** Lien client : lecture seule, sans compte. */
+export interface ClientShare {
+  token: string
+  showTasks: boolean
+  showRoadmap: boolean
+  noteIds: string[]
+  views: number
+  lastViewedAt: string | null
+  createdAt: string
+}
+
+/** Ce que voit le client derrière son lien. */
+export interface ClientView {
+  project: { id: string; name: string; color: string | null; logoUrl: string | null }
+  showTasks: boolean
+  showRoadmap: boolean
+  sprints: { id: string; name: string; goal: string; startsOn: string; endsOn: string; status: SprintStatus }[]
+  tasks: { id: string; title: string; status: TaskStatus; points: number | null; sprintId: string | null; doneAt: string | null; dueOn: string | null }[]
+  notes: { id: string; title: string; kind: string; updatedAt: string }[]
+  updatedAt: string | null
+}
