@@ -585,6 +585,16 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.28': {
+    title: 'A real iPhone app',
+    items: [
+      'Phone: iPhone app look, with grey background, grouped white lists and large titles',
+      'Home: Reminders-style tiles and status rings that fill up',
+      'Board: iOS-style status picker, tasks as a list',
+      'Task sheet laid out like Settings, chat like Messages',
+      'No more dots, pills or big purple blocks on phone',
+    ],
+  },
   '0.6.27': {
     title: 'Clear prices everywhere',
     items: [

@@ -8,6 +8,7 @@ import { captureOffer } from './lib/offerIntent'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/plus-jakarta-sans'
 import './styles.css'
+import './phone.css'
 
 /**
  * Deux entrées dans la même appli :
@@ -28,6 +29,7 @@ if (!IS_TAURI && !inApp && (installed || invited)) {
   window.history.replaceState(null, '', `/app/${search}${hash}`)
 }
 const showApp = IS_TAURI || inApp || installed || invited
+if (showApp) document.documentElement.classList.add('in-app')
 
 // Le site propose « Installer l'app » : on garde l'invitation du navigateur, qui arrive parfois avant le site.
 window.addEventListener('beforeinstallprompt', (e) => {

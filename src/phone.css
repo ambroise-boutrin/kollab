@@ -1,0 +1,208 @@
+/* ---------------------------------------------------------------------------
+   Téléphone, piste C « comme une app iPhone » (0.6.28).
+   Codes de Réglages, Rappels et Messages : grands titres, listes groupées
+   blanches sur fond gris, sélecteurs segmentés, bulles de Messages.
+   Pas d'ombre, pas de pastel, pas de pilule. Chargé après styles.css ;
+   « :root.in-app » devant chaque règle passe devant les anciennes règles téléphone.
+--------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  :root.in-app {
+    --pbg: #F2F2F7;               /* fond groupé d'iOS */
+    --pcell: var(--surface);
+    --psep: rgba(60, 60, 67, .2); /* filet d'iOS */
+    --pseg: rgba(118, 118, 128, .12);
+    --pfont: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', system-ui, sans-serif;
+    --pdisp: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', system-ui, sans-serif;
+  }
+  :root.in-app[data-dark='true'] { --pbg: var(--bg); --psep: rgba(235, 235, 245, .16); --pseg: rgba(118, 118, 128, .24); }
+
+  :root.in-app body { background: var(--pbg); font-family: var(--pfont); font-feature-settings: normal; }
+  :root.in-app .main { background: var(--pbg); }
+  :root.in-app h1, :root.in-app h2, :root.in-app h3 { font-family: var(--pdisp); }
+
+  /* Cartes : blanches, angles d'iOS, sans ombre ni bord. */
+  :root.in-app .card { border-radius: 12px; box-shadow: none; }
+  :root.in-app .btn { border-radius: 12px; box-shadow: none; font-family: var(--pfont); }
+  :root.in-app .btn.soft { background: var(--pcell); color: var(--accent); }
+
+  /* En-tête : se fond dans la page, filet fin. */
+  :root.in-app .topbar { background: color-mix(in srgb, var(--pbg) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); border-bottom: .5px solid var(--psep); }
+  :root.in-app .topbar .stack-avatars > .avatar { width: 26px !important; height: 26px !important; font-size: 10px !important; }
+  :root.in-app .topbar .stack-avatars .avatar.more { background: none; color: var(--muted); }
+
+  /* Bandeau démo : une ligne de texte, comme une légende d'iOS. */
+  :root.in-app .demo-banner { background: none; box-shadow: none; border-radius: 0; padding: 0 4px; font-size: 13px; color: var(--muted); }
+  :root.in-app .demo-banner strong { color: var(--muted); font-weight: 600; }
+  :root.in-app .demo-banner .btn { background: none; color: var(--accent); min-height: 32px; padding: 0 4px; font-weight: 600; margin-left: auto; }
+
+  /* Barre du bas d'iOS : translucide, icône et libellé colorés, rien autour. */
+  :root.in-app .tabbar { background: color-mix(in srgb, var(--pcell) 90%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); box-shadow: none; border-top: .5px solid var(--psep); }
+  :root.in-app .tabbar > a, :root.in-app .tabbar > button, :root.in-app .tab-more-btn { font-size: 10px; font-weight: 500; color: #8E8E93; }
+  :root.in-app .tabbar a.active { color: var(--accent); font-weight: 600; }
+  :root.in-app .tabbar a.active svg { background: none; padding: 0; margin: 0; }
+
+  /* Grands titres. */
+  :root.in-app .page-head h1, :root.in-app .home .home-head h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  :root.in-app .home .home-head p.muted, :root.in-app .page-head p { font-size: 14px; }
+
+  /* Sélecteurs segmentés d'iOS (Toutes / Mes tâches, onglets…). */
+  :root.in-app .tabs-seg { background: var(--pseg); border-radius: 9px; padding: 2px; gap: 0; }
+  :root.in-app .tabs-seg button { border-radius: 7px; font-size: 13px; font-weight: 600; min-height: 30px; box-shadow: none; }
+  :root.in-app .tabs-seg button[aria-selected='true'], :root.in-app .tabs-seg button.on, :root.in-app .tabs-seg button.active { background: var(--pcell); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+  /* ---------- Accueil ---------- */
+  /* Tuiles façon Rappels : rond plein avec pictogramme, chiffre à droite. */
+  :root.in-app .home-strip .strip-tile { position: relative; display: grid; grid-template-columns: 1fr; gap: 2px; padding: 10px 12px 10px; min-height: 76px; border-radius: 12px; background: var(--pcell); color: var(--text); }
+  :root.in-app .home-strip .strip-tile::before { content: ''; position: absolute; top: 10px; left: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--tile); }
+  :root.in-app .home-strip .strip-tile::after { content: ''; position: absolute; top: 16px; left: 18px; width: 16px; height: 16px; background: #fff; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+  :root.in-app .home-strip .strip-tile:nth-child(1) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+  :root.in-app .home-strip .strip-tile:nth-child(2) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+  :root.in-app .home-strip .strip-tile.sprint { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M5 22V3h12l-2 4.5 2 4.5H5'/%3E%3C/svg%3E"); }
+  :root.in-app .home-strip .strip-tile.late { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2.5M9 2h6'/%3E%3C/svg%3E"); }
+  :root.in-app .home-strip .strip-tile b { font-family: var(--pdisp); font-size: 26px; font-weight: 700; color: var(--text); text-align: right; line-height: 1.1; }
+  :root.in-app .home-strip .strip-tile > span { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+  :root.in-app .home-strip .strip-tile.sprint i { display: none; }
+
+  /* Blocs de l'accueil : titre de section gris au-dessus, liste blanche groupée. */
+  :root.in-app .home .card { background: none; padding: 0; border-radius: 0; box-shadow: none; }
+  :root.in-app .home .card > .row-between { padding: 0 4px 6px 14px; }
+  :root.in-app .home .card h2, :root.in-app .home .card h2.due-late-title { font-family: var(--pfont); font-size: 13px; font-weight: 400; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+  :root.in-app .home .card .mini-more { font-size: 15px; font-weight: 400; color: var(--accent); text-transform: none; }
+  :root.in-app .home-due.has-late { box-shadow: none; }
+  :root.in-app .home-due .due-late-title { color: #D93025; }
+  :root.in-app .day-list, :root.in-app .due-list, :root.in-app .act-list { background: var(--pcell); border-radius: 12px; overflow: hidden; gap: 0; margin: 0; padding: 0; }
+  :root.in-app .due-list:empty { display: none; }
+  :root.in-app .due-list + .row-between { margin-top: 18px; }
+  :root.in-app .act-list > li, :root.in-app .due-list > li { padding-left: 14px; padding-right: 14px; border-bottom: .5px solid var(--psep); }
+  :root.in-app .act-list > li:last-child, :root.in-app .due-list > li:last-child { border-bottom: 0; }
+
+  /* Ma journée : rond de statut qui se remplit, comme une case de Rappels. */
+  :root.in-app .day-task, :root.in-app .day-list > li:last-child .day-task { position: relative; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px 10px 50px; border-radius: 0; background: none; border: 0; }
+  :root.in-app .day-list > li + li .day-task::before, :root.in-app .day-list > .day-task + .day-task::before { content: ''; position: absolute; top: 0; left: 50px; right: 0; border-top: .5px solid var(--psep); }
+  :root.in-app .day-task .day-dot { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--s); background: none; padding: 2px; background-clip: content-box; }
+  :root.in-app .day-task.status-doing .day-dot { background-image: conic-gradient(var(--s) 0 50%, transparent 0); }
+  :root.in-app .day-task.status-review .day-dot { background-image: conic-gradient(var(--s) 0 75%, transparent 0); }
+  :root.in-app .day-task.status-todo .day-dot { border-color: #C7C7CC; }
+  :root.in-app .day-task .day-title { font-weight: 400; font-size: 16px; color: var(--text); }
+  :root.in-app .day-task .day-meta { padding-left: 0; font-size: 13px; color: var(--muted); font-weight: 400; }
+  :root.in-app .day-task > .btn, :root.in-app .day-task > .btn.small { background: none; color: var(--s); font-weight: 600; font-size: 14px; padding: 0 2px; min-height: 36px; }
+  :root.in-app .day-task.status-doing > .btn.next-review { color: #E8890C; }
+  :root.in-app .day-task > .btn.next-done { color: var(--ok); }
+
+  /* ---------- Tableau ---------- */
+  :root.in-app .page-head .actions .btn:not(.soft) { min-height: 40px; }
+  :root.in-app .board-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 2px; margin-top: -6px; border-radius: 9px; background: var(--pseg); }
+  :root.in-app .board-tab { flex-direction: row; justify-content: center; gap: 4px; padding: 6px 0; border-radius: 7px; background: none; box-shadow: none; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  :root.in-app .board-tab b { font-family: var(--pfont); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  :root.in-app .board-tab[aria-selected='true'] { background: var(--pcell); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .04); }
+  :root.in-app .board-tab[aria-selected='true'] b { color: var(--st); }
+  :root.in-app .board .column.current { gap: 0; background: var(--pcell); border-radius: 12px; overflow: hidden; min-height: 0; }
+  :root.in-app .board .column { --c: #8E8E93; }
+  :root.in-app .task-wrap { position: relative; border-radius: 0; box-shadow: none; background: none; flex-direction: row; flex-wrap: wrap; align-items: center; padding-left: 50px; }
+  :root.in-app .task-wrap + .task-wrap::before { content: ''; position: absolute; top: 0; left: 50px; right: 0; border-top: .5px solid var(--psep); }
+  :root.in-app .task-wrap::after { content: ''; position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ring, #C7C7CC); padding: 2px; background: var(--ring-fill, none) content-box; }
+  :root.in-app .board-tabs:has(.st-doing[aria-selected='true']) + .board { --ring: var(--accent); --ring-fill: conic-gradient(var(--accent) 0 50%, transparent 0); }
+  :root.in-app .board-tabs:has(.st-review[aria-selected='true']) + .board { --ring: #F29A1F; --ring-fill: conic-gradient(#F29A1F 0 75%, transparent 0); }
+  :root.in-app .board-tabs:has(.st-done[aria-selected='true']) + .board { --ring: var(--ok); --ring-fill: var(--ok); }
+  :root.in-app .task-wrap .task { flex: 1 1 100%; background: none; box-shadow: none; border: 0; border-radius: 0; padding: 12px 14px 4px 0; }
+  :root.in-app .task-wrap .task-title { font-size: 16px; font-weight: 400; }
+  :root.in-app .task-wrap .task-meta { font-size: 13px; color: var(--muted); }
+  :root.in-app .task-wrap .tag { display: none; }
+  :root.in-app .task-next { margin: 0 0 10px; min-height: 30px; padding: 0; background: none !important; font-size: 14px; font-weight: 600; text-align: left; }
+  :root.in-app .task-next.next-review { color: #E8890C; } :root.in-app .task-next.next-doing { color: var(--accent); } :root.in-app .task-next.next-done { color: var(--ok); }
+  :root.in-app .board .add-task { margin: 0; border-radius: 0; box-shadow: none; border-top: .5px solid var(--psep); background: none; color: var(--accent); text-align: left; padding: 12px 14px; font-size: 16px; font-weight: 400; min-height: 44px; }
+  :root.in-app .due-badge { background: none; padding: 0; color: #D93025; font-weight: 500; }
+
+  /* ---------- Fiche tâche : façon Réglages ---------- */
+  :root.in-app .pt-screen { background: var(--pbg); font-family: var(--pfont); }
+  :root.in-app .pt-head { background: color-mix(in srgb, var(--pbg) 88%, transparent); border-bottom: .5px solid var(--psep); }
+  :root.in-app .pt-head .wz-text-btn { font-weight: 400; font-size: 17px; }
+  :root.in-app .pt-head > span { font-size: 17px; font-weight: 600; }
+  :root.in-app .pt-body { gap: 20px; }
+  :root.in-app .pt-titles { display: flex; flex-direction: column; }
+  :root.in-app .pt-title { font-family: var(--pdisp); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; background: none; }
+  :root.in-app .pt-kind { order: 2; color: var(--muted) !important; font-size: 13px; font-weight: 400; }
+  :root.in-app .pt-kind::before { content: 'Type · '; }
+  :root.in-app .pt-status { background: var(--pseg); border-radius: 9px; padding: 2px; gap: 0; }
+  :root.in-app .pt-status button { min-height: 34px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text); }
+  :root.in-app .pt-status button[aria-checked='true'] { background: var(--pcell); color: var(--c); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  :root.in-app .pt-group, :root.in-app .pt-rows, :root.in-app .tc.compact { background: var(--pcell); border-radius: 12px; padding: 12px 14px; box-shadow: none; }
+  :root.in-app .pt-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; font-weight: 400; }
+  :root.in-app .pt-label b { text-transform: none; color: var(--text); font-weight: 600; letter-spacing: 0; }
+  :root.in-app .due-chips button { border: 0; box-shadow: none; border-radius: 8px; background: var(--pbg); font-weight: 500; }
+  :root.in-app .due-chips button.on, :root.in-app .due-chips button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  :root.in-app .pt-rows > * { border-color: var(--psep) !important; }
+  :root.in-app .branch-picker .pr-card-btn { background: var(--pcell); border: 0; box-shadow: none; border-radius: 12px; }
+  :root.in-app .branch-picker .pr-card-icon { width: 30px; height: 30px; border-radius: 7px; background: #1F1F24; color: #fff; }
+  :root.in-app .pt-foot { background: color-mix(in srgb, var(--pbg) 92%, transparent); border-top: .5px solid var(--psep); box-shadow: none; }
+  :root.in-app .pt-foot .wz-main { border-radius: 12px; box-shadow: none; font-size: 17px; }
+
+  /* ---------- Chat : comme Messages ---------- */
+  :root.in-app .page.chat .thread { background: var(--pcell); }
+  :root.in-app .page.chat .thread-head { background: color-mix(in srgb, var(--pcell) 90%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); border-bottom: .5px solid var(--psep); }
+  :root.in-app .call-ic { background: none; width: 36px; height: 36px; }
+  :root.in-app .bubble { border-radius: 18px; background: #E9E9EB; padding: 8px 12px; }
+  :root.in-app[data-dark='true'] .bubble { background: #26252A; }
+  :root.in-app .msg.grouped .bubble { border-radius: 18px; }
+  :root.in-app .msg.mine .bubble, :root.in-app .msg.mine.grouped .bubble { background: var(--accent); color: #fff; border-radius: 18px; }
+  :root.in-app .msg-meta { font-size: 12px; color: var(--muted); }
+  :root.in-app .msg-meta strong { font-weight: 500; color: var(--muted); }
+  :root.in-app .discord-tag { background: none; padding: 0; color: var(--muted); font-weight: 400; }
+  :root.in-app .discord-tag::before { content: '· '; }
+  :root.in-app .mention, :root.in-app .task-ref { background: none; padding: 0; color: var(--accent); font-weight: 600; }
+  :root.in-app .msg.mine .mention, :root.in-app .msg.mine .task-ref { background: none; color: #fff; text-decoration: underline; }
+  :root.in-app .refs .ref-card { background: var(--pbg); box-shadow: none; border-radius: 14px; }
+  :root.in-app .ref-icon { border-radius: 50%; }
+  :root.in-app .reaction { background: var(--pbg); box-shadow: none; border: 0; border-radius: 12px; }
+  :root.in-app .reaction.on { background: color-mix(in srgb, var(--accent) 16%, var(--pcell)); }
+  :root.in-app .day-sep span { background: none; box-shadow: none; font-size: 12px; font-weight: 600; color: var(--muted); }
+  :root.in-app .composer { background: var(--pcell); border-top: .5px solid var(--psep); }
+  :root.in-app .composer form { background: none; box-shadow: inset 0 0 0 1px var(--psep); border-radius: 20px; padding: 3px 3px 3px 6px; }
+  :root.in-app .composer-ref { background: var(--pbg); border-radius: 50%; width: 34px; height: 34px; }
+  :root.in-app .composer .btn.small { border-radius: 50%; min-width: 34px; min-height: 34px; width: 34px; height: 34px; padding: 0; }
+
+  /* ---------- Partout ailleurs : pas de pastilles « ● », pas de surtitres espacés ---------- */
+  :root.in-app .tag { background: none !important; padding: 0; font-weight: 500; }
+  :root.in-app .chip, :root.in-app .chips button { box-shadow: none; border: 0; border-radius: 8px; }
+  :root.in-app .eyebrow, :root.in-app .section-label { letter-spacing: .02em; }
+
+  /* Correctifs après captures */
+  :root.in-app .home-strip .strip-tile.people { display: none; }
+  :root.in-app .day-task { row-gap: 0; }
+  :root.in-app .day-task .day-title, :root.in-app .day-task .day-meta { line-height: 1.35; }
+  :root.in-app .task-wrap .task { gap: 2px; }
+  :root.in-app .page-head .actions .btn { min-height: 38px; font-size: 15px; }
+  :root.in-app .page.chat .msg:not(.mine) .bubble { background: #E9E9EB; box-shadow: none; }
+  :root.in-app[data-dark='true'] .page.chat .msg:not(.mine) .bubble { background: #26252A; }
+  :root.in-app .composer-ref { color: var(--muted); }
+
+  /* Sprints : fiche blanche au lieu du gros bloc violet. */
+  :root.in-app .sprint-hero { background: var(--pcell); color: var(--text); border-radius: 12px; padding: 16px; }
+  :root.in-app .sprint-badge, :root.in-app .sprint-mood { background: none !important; padding: 0; border-radius: 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+  :root.in-app .sprint-mood.ok { color: var(--ok); } :root.in-app .sprint-mood.warn { color: #E8890C; } :root.in-app .sprint-mood.late { color: #D93025; }
+  :root.in-app .sprint-mood::before { content: '· '; color: var(--muted); }
+  :root.in-app .sprint-mood-why { color: var(--muted); opacity: 1; }
+  :root.in-app .sprint-hero h2 { font-size: 26px; font-weight: 700; }
+  :root.in-app .sprint-goal-big { color: var(--muted); }
+  :root.in-app .sprint-facts div { background: var(--pbg); border-radius: 10px; }
+  :root.in-app .sprint-facts span { opacity: 1; color: var(--muted); }
+  :root.in-app .sprint-progress { background: var(--pseg); }
+  :root.in-app .sprint-progress > * { background: var(--accent); }
+  :root.in-app .sprint-over { background: color-mix(in srgb, #D93025 8%, var(--pcell)) !important; color: #B3261E !important; box-shadow: none; border-radius: 10px; }
+  :root.in-app .sprint-hero .btn.light { background: var(--pbg); color: var(--accent); }
+
+  /* Documents : titres de section d'iOS, filtres sans pastille, fiches sans bandeau. */
+  :root.in-app .docs-sec { font-size: 13px; font-weight: 400; letter-spacing: .02em; margin: 20px 0 6px 14px; }
+  :root.in-app .nk-chip i { display: none; }
+  :root.in-app .chips .chip { background: var(--pcell); color: var(--text); font-weight: 500; }
+  :root.in-app .chips .chip.on, :root.in-app .chips .chip[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  :root.in-app .nk-card { border-radius: 12px; box-shadow: none; }
+  :root.in-app .nk-band { background: none; color: var(--text); padding-bottom: 4px; }
+  :root.in-app .nk-band small { color: var(--nk); letter-spacing: .02em; opacity: 1; }
+  :root.in-app .nk-band .nk-pin { color: var(--muted); background: none; }
+
+  :root.in-app .sprint-hero h2 { color: var(--text); }
+  :root.in-app .chips .chip[aria-checked='true'] { background: var(--accent); color: #fff; }
+  :root.in-app .due-list li { min-height: 44px; }
+  :root.in-app .due-list li > i { width: 18px; height: 18px; background: none !important; border: 2px solid #C7C7CC; }
+}
