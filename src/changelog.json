@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.6.27",
+    "date": "2026-12-02",
+    "title": "Des prix clairs partout",
+    "items": [
+      "Nouveaux prix : Équipe 9,99 €/mois ou 7,99 €/mois à l'année, Fondateur 3,99 €/mois (payé à l'année)",
+      "Tous les prix affichés au mois, avec le total annuel juste en dessous",
+      "Fenêtre des offres refaite : tu coches une offre, un récap montre ce que tu paies aujourd'hui et à quelle date",
+      "CGV : prix, essai de 30 jours et règles de l'offre Fondateur écrits noir sur blanc",
+      "CGV : impayé suspendu après 7 jours, comme dans l'app",
+      "Site : la carte Gratuit précise appels à deux, sans Discord"
+    ]
+  },
+  {
     "version": "0.6.26",
     "date": "2026-12-01",
     "title": "Les offres bien en vue",

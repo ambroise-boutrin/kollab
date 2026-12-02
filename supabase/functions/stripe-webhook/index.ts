@@ -23,6 +23,9 @@ const BY_LOOKUP: Record<string, { plan: string; period: string }> = {
   kollab_team_month: { plan: 'team', period: 'month' },
   kollab_team_year: { plan: 'team', period: 'year' },
   kollab_founder: { plan: 'founder', period: 'year' },
+  kollab_team_month_999: { plan: 'team', period: 'month' },
+  kollab_team_year_9588: { plan: 'team', period: 'year' },
+  kollab_founder_4788: { plan: 'founder', period: 'year' },
 }
 const planOf = (sub: Stripe.Subscription) => {
   const price = sub.items.data[0]?.price

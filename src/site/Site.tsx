@@ -714,7 +714,8 @@ function PricingSection({ home = false }: { home?: boolean }) {
           {p.plans.map((plan) => (
             <div key={plan.name} className={`k-plan k-plan-${plan.tone} reveal`}>
               <h3 className="k-plan-name">{plan.name}</h3>
-              <div className="k-price-tag"><b>{yearly ? plan.priceYear : plan.price}</b>{(yearly ? plan.perYear : plan.per) && <span>{yearly ? plan.perYear : plan.per}</span>}</div>
+              <div className="k-price-tag">{yearly && plan.was && <s>{plan.was}</s>}<b>{yearly ? plan.priceYear : plan.price}</b>{(yearly ? plan.perYear : plan.per) && <span>{yearly ? plan.perYear : plan.per}</span>}</div>
+              <p className="k-price-bill">{yearly ? plan.billYear : plan.bill}</p>
               <ul className="k-plan-list">
                 {(home ? plan.list.slice(0, 2) : plan.list).map((it) => <li key={it}>{it}</li>)}
               </ul>

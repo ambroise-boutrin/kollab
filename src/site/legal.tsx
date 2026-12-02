@@ -106,8 +106,8 @@ const FR: LegalDoc[] = [
         body: (
           <p>
             Kollab permet de gérer des tâches et des sprints, de discuter en groupe, de partager des liens et des documents, et
-            de relier des outils tiers (GitHub, Discord). Certaines fonctions sont en cours de développement. Le service est
-            gratuit pendant la bêta ; les offres payantes sont régies par les <a href="/cgv">conditions générales de vente</a>.
+            de relier des outils tiers (GitHub, Discord). Certaines fonctions sont en cours de développement. Une offre
+            gratuite est proposée ; les offres payantes sont régies par les <a href="/cgv">conditions générales de vente</a>.
             Le service peut évoluer ou être interrompu pour maintenance. En cas d'arrêt définitif, l'éditeur prévient au moins
             30 jours avant pour que chacun récupère ses données.
           </p>
@@ -209,8 +209,8 @@ const FR: LegalDoc[] = [
           <p>
             Les présentes conditions générales de vente (CGV) s'appliquent aux abonnements payants à Kollab, vendus par Ambroise
             Boutrin, entrepreneur individuel, SIRET 101 033 504 00016, {ADDRESS}. Elles complètent les{' '}
-            <a href="/cgu">CGU</a>. Pendant la bêta, Kollab est gratuit : les CGV s'appliquent dès qu'une offre payante est
-            souscrite.
+            <a href="/cgu">CGU</a>. Elles s'appliquent dès qu'une offre payante est souscrite ; l'offre Gratuit n'est pas
+            concernée.
           </p>
         ),
       },
@@ -220,7 +220,9 @@ const FR: LegalDoc[] = [
           <p>
             Les offres et leurs prix sont indiqués sur la page <a href="/tarifs">Tarifs</a>, en euros. TVA non applicable,
             art. 293 B du CGI : le prix affiché est le prix payé. Le prix applicable est celui affiché au moment de la
-            souscription.
+            souscription. Les offres sont vendues par groupe, pas par personne : Équipe à 9,99 € par mois, ou 95,88 € par an
+            (soit 7,99 € par mois), Fondateur à 47,88 € par an (soit 3,99 € par mois), payé à l'année uniquement. L'offre Fondateur est limitée aux 20 premiers groupes et ouverte jusqu'au 30 avril 2027 ;
+            son prix reste bloqué tant que l'abonnement n'est pas résilié.
           </p>
         ),
       },
@@ -230,7 +232,9 @@ const FR: LegalDoc[] = [
           <p>
             L'abonnement se souscrit dans l'application, par un administrateur du groupe. Le paiement se fait d'avance, par
             carte bancaire, via un prestataire de paiement sécurisé : Kollab ne voit ni ne conserve tes numéros de carte. Une
-            facture est envoyée par email à chaque paiement.
+            facture est envoyée par email à chaque paiement. La première souscription à l'offre Équipe d'un groupe commence
+            par 30 jours d'essai gratuit : la carte est demandée au départ, et le premier paiement a lieu à la fin de l'essai,
+            sauf résiliation avant. L'essai est offert une seule fois par groupe.
           </p>
         ),
       },
@@ -248,8 +252,8 @@ const FR: LegalDoc[] = [
         body: (
           <p>
             Tu peux résilier à tout moment, en quelques clics depuis les Réglages ou en écrivant à <Mail />. La résiliation
-            prend effet à la fin de la période payée ; le groupe repasse alors sur l'offre gratuite. En cas d'impayé, l'accès
-            aux fonctions payantes est suspendu après un rappel resté sans réponse 15 jours.
+            prend effet à la fin de la période payée ; le groupe repasse alors sur l'offre gratuite. En cas d'impayé, tu es
+            prévenu par email et l'accès aux fonctions payantes est suspendu 7 jours après l'échec du paiement.
           </p>
         ),
       },
@@ -523,7 +527,7 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             Kollab lets you manage tasks and sprints, chat as a team, share links and documents, and connect third-party tools
-            (GitHub, Discord). Some features are still in development. The service is free during the beta; paid plans are
+            (GitHub, Discord). Some features are still in development. A free plan is offered; paid plans are
             governed by the <a href="/en/sales-terms">terms of sale</a>. The service may change or pause for maintenance. If it
             shuts down for good, the publisher gives at least 30 days' notice so everyone can retrieve their data.
           </p>
@@ -618,8 +622,8 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             These terms of sale apply to paid Kollab subscriptions, sold by Ambroise Boutrin, sole trader, SIRET 101 033 504
-            00016, {ADDRESS}. They complement the <a href="/en/terms">terms of use</a>. Kollab is free during the beta: these
-            terms apply as soon as a paid plan is purchased.
+            00016, {ADDRESS}. They complement the <a href="/en/terms">terms of use</a>. They apply as soon as a paid plan is
+            purchased; the Free plan is not concerned.
           </p>
         ),
       },
@@ -629,7 +633,10 @@ const EN: LegalDoc[] = [
           <p>
             Plans and prices are shown on the <a href="/en/pricing">Pricing</a> page, in euros. VAT not applicable, art. 293 B
             of the French Tax Code: the price shown is the price you pay. The price that applies is the one shown when you
-            subscribe.
+            subscribe. Plans are sold per group, not per person: Team at €9.99 a month, or €95.88 a year (€7.99 a
+            month), Founder at €47.88 a year (€3.99 a month), billed yearly only.
+            The Founder plan is limited to the first 20 groups and open until April 30, 2027; its price stays locked as long
+            as the subscription is not cancelled.
           </p>
         ),
       },
@@ -638,7 +645,9 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             A group admin subscribes in the app. Payment is made in advance by card, through a secure payment provider: Kollab
-            never sees or stores your card number. An invoice is emailed for every payment.
+            never sees or stores your card number. An invoice is emailed for every payment. A group's first Team subscription starts with a 30-day free trial: your
+            card is asked for upfront, and the first payment happens when the trial ends, unless you cancel before. The trial
+            is offered once per group.
           </p>
         ),
       },
@@ -656,8 +665,8 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             Cancel at any time, in a few clicks in Settings or by writing to <Mail />. Cancellation takes effect at the end of
-            the paid period; the group then moves back to the free plan. If a payment fails, paid features are suspended after
-            a reminder left unanswered for 15 days.
+            the paid period; the group then moves back to the free plan. If a payment fails, you get an email and paid features
+            are suspended 7 days after the failed payment.
           </p>
         ),
       },

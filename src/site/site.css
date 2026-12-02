@@ -598,6 +598,8 @@
 .k-plan-team .k-price-tag span { color: rgba(255, 255, 255, .85); }
 .k-plan-founder { background: var(--yellow); }
 .k-plan-founder .k-price-tag span { color: var(--ink); }
+.k-plan .k-price-tag s { font-size: 22px; font-weight: 700; opacity: .6; }
+.k-price-bill { margin: 4px 0 0; font-size: 14px; opacity: .75; }
 .k-plans-foot { margin: 18px 0 0; color: var(--mute); font-size: 14px; }
 @media (max-width: 900px) { .k-plans { grid-template-columns: minmax(0, 1fr); } }
 
