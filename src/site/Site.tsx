@@ -596,7 +596,9 @@ function InstallHelp({ which, onClose }: { which: HelpKey; onClose: () => void }
 }
 
 function DownloadSection() {
-  const [os] = useState(detectOs)
+  // Lu après l'affichage : la page arrive déjà rendue (sans système connu) et React la reprend telle quelle.
+  const [os, setOs] = useState('')
+  useEffect(() => setOs(detectOs()), [])
   const links = useDirectLinks()
   const [help, setHelp] = useState<HelpKey | null>(null)
   const [installed, setInstalled] = useState(false)

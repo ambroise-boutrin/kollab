@@ -6,28 +6,28 @@
       "description": "Tableau Scrum, chat d'équipe et relecture des PR GitHub au même endroit. Gratuit jusqu'à 5 membres, sur web, téléphone et ordinateur."
     },
     "/fonctionnalites": {
-      "title": "Fonctionnalités · Kollab",
+      "title": "Fonctionnalités : kanban, sprints, revues de PR, chat · Kollab",
       "description": "Kanban et sprints, revues de PR GitHub, chat relié à Discord, documents, appels et visio, export PDF : tout Kollab, et sa feuille de route."
     },
     "/pour-qui": {
-      "title": "Pour qui · Kollab",
+      "title": "Pour qui : projets étudiants et petites équipes de dev · Kollab",
       "description": "Projets étudiants, petites équipes de dev, associations tech : comment Kollab aide chaque équipe à livrer à plusieurs."
     },
     "/comparatif": {
-      "title": "Kollab face à Trello, Jira et Notion · Kollab",
+      "title": "Kollab face à Trello, Jira, Notion et Discord",
       "description": "Un seul outil à la place de Trello, Jira, Notion et Discord : le comparatif fonction par fonction."
     },
     "/tarifs": {
-      "title": "Tarifs · Kollab",
-      "description": "Gratuit jusqu'à 5 membres. Offre Équipe à 10 € par mois pour tout le groupe, 30 jours d'essai."
+      "title": "Tarifs Kollab : gratuit jusqu'à 5, Équipe à 9,99 €/mois",
+      "description": "Gratuit jusqu'à 5 membres. Équipe à 9,99 € par mois pour tout le groupe, ou 7,99 € par mois à l'année. 30 jours d'essai."
     },
     "/telecharger": {
-      "title": "Télécharger · Kollab",
+      "title": "Télécharger Kollab : web, iPhone, Android, Windows, Mac",
       "description": "Kollab dans le navigateur, sur iPhone et Android, et en app de bureau pour Windows, macOS et Linux."
     },
     "/nouveautes": {
       "title": "Nouveautés · Kollab",
-      "description": "L'historique des versions de Kollab et ce qui a changé."
+      "description": "L'historique des versions de Kollab : ce qui a changé, version par version."
     },
     "/faq": {
       "title": "Questions fréquentes · Kollab",
@@ -58,28 +58,28 @@
       "description": "Scrum board, team chat and GitHub PR reviews in one place. Free up to 5 members, on web, phone and desktop."
     },
     "/en/features": {
-      "title": "Features · Kollab",
+      "title": "Features: kanban, sprints, PR reviews, chat · Kollab",
       "description": "Kanban and sprints, GitHub PR reviews, chat linked to Discord, documents, calls and video, PDF export: all of Kollab, and its roadmap."
     },
     "/en/who-its-for": {
-      "title": "Who it's for · Kollab",
+      "title": "Who it's for: student projects and small dev teams · Kollab",
       "description": "Student projects, small dev teams, tech nonprofits: how Kollab helps teams ship together."
     },
     "/en/compare": {
-      "title": "Kollab vs Trello, Jira and Notion · Kollab",
+      "title": "Kollab vs Trello, Jira, Notion and Discord",
       "description": "One tool instead of Trello, Jira, Notion and Discord: a feature-by-feature comparison."
     },
     "/en/pricing": {
-      "title": "Pricing · Kollab",
-      "description": "Free up to 5 members. Team plan at €10 a month for the whole team, 30-day trial."
+      "title": "Kollab pricing: free up to 5, Team at €9.99/month",
+      "description": "Free up to 5 members. Team plan at €9.99 a month for the whole team, or €7.99 a month billed yearly. 30-day trial."
     },
     "/en/download": {
-      "title": "Download · Kollab",
+      "title": "Download Kollab: web, iPhone, Android, Windows, Mac",
       "description": "Kollab in the browser, on iPhone and Android, and as a desktop app for Windows, macOS and Linux."
     },
     "/en/changelog": {
       "title": "Changelog · Kollab",
-      "description": "Kollab's release history."
+      "description": "Kollab's release history: what changed, version by version."
     },
     "/en/faq": {
       "title": "FAQ · Kollab",
@@ -159,5 +159,36 @@
       "/cookies",
       "/en/cookies"
     ]
-  ]
+  ],
+  "structured": {
+    "url": "https://kollabdev.tech",
+    "logo": "/icon-512.png",
+    "github": "https://github.com/ambroise-boutrin/kollab",
+    "offers": [
+      {
+        "fr": "Gratuit",
+        "en": "Free",
+        "price": "0",
+        "unit": null
+      },
+      {
+        "fr": "Équipe (mensuel)",
+        "en": "Team (monthly)",
+        "price": "9.99",
+        "unit": "MON"
+      },
+      {
+        "fr": "Équipe (annuel, 7,99 €/mois)",
+        "en": "Team (yearly, €7.99/month)",
+        "price": "95.88",
+        "unit": "ANN"
+      },
+      {
+        "fr": "Fondateur (annuel, 3,99 €/mois)",
+        "en": "Founder (yearly, €3.99/month)",
+        "price": "47.88",
+        "unit": "ANN"
+      }
+    ]
+  }
 }
