@@ -30,8 +30,8 @@
       "description": "L'historique des versions de Kollab : ce qui a changé, version par version."
     },
     "/faq": {
-      "title": "Questions fréquentes · Kollab",
-      "description": "Prix, installation, taille des groupes, données : les réponses aux questions sur Kollab."
+      "title": "Questions fréquentes sur Kollab : prix, GitHub, installation",
+      "description": "Prix, essai de 30 jours, GitHub, Discord, appels, installation et données : les réponses courtes sur Kollab."
     },
     "/mentions-legales": {
       "title": "Mentions légales · Kollab",
@@ -82,8 +82,8 @@
       "description": "Kollab's release history: what changed, version by version."
     },
     "/en/faq": {
-      "title": "FAQ · Kollab",
-      "description": "Price, setup, group size, data: answers about Kollab."
+      "title": "Kollab FAQ: pricing, GitHub, setup",
+      "description": "Pricing, 30-day trial, GitHub, Discord, calls, setup and data: short answers about Kollab."
     },
     "/en/legal-notice": {
       "title": "Legal notice · Kollab",

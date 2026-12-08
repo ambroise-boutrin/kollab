@@ -35,6 +35,10 @@ async function prerender(path) {
   const mod = await import(`${pathToFileURL(join(ssrDir, 'ssr.js')).href}?p=${encodeURIComponent(path)}`)
   return mod.render()
 }
+// Questions de la page FAQ, pour les données structurées FAQPage.
+globalThis.window = { location: { pathname: '/faq', search: '', hash: '' } }
+const ssrMod = await import(pathToFileURL(join(ssrDir, 'ssr.js')).href)
+const faqItems = { fr: ssrMod.faq('fr'), en: ssrMod.faq('en') }
 
 const legalPaths = new Set(Object.keys(seo.pages).filter((p) => /mentions|legal|cgu|cgv|terms|confidentialite|privacy|cookies/.test(p)))
 function structured(path) {
@@ -60,6 +64,14 @@ function structured(path) {
         url: `${site}${en ? '/en/pricing' : '/tarifs'}`,
         ...(o.unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: 'EUR', unitCode: o.unit } } : {}),
       })),
+    })
+  }
+  if (path === '/faq' || path === '/en/faq') {
+    graph.push({
+      '@type': 'FAQPage',
+      url: abs(path),
+      inLanguage: en ? 'en' : 'fr',
+      mainEntity: faqItems[en ? 'en' : 'fr'].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     })
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
@@ -119,11 +131,13 @@ mkdirSync(join(dist, 'app'), { recursive: true })
 writeFileSync(join(dist, 'app/index.html'), noindex(base, 'Kollab'))
 writeFileSync(join(dist, '404.html'), noindex(base, 'Page introuvable · Kollab'))
 // Cloudflare Pages : avec un 404.html, il faut dire que toutes les adresses de l'outil ouvrent /app.
-writeFileSync(join(dist, '_redirects'), '/app/* /app/index.html 200\n')
+writeFileSync(join(dist, '_redirects'), '/app/* /app/ 200\n')
 
 for (const [path, meta] of Object.entries(seo.pages)) {
   const html = render(path, meta, await prerender(path))
-  const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1), 'index.html')
+  // /faq → faq.html, pas faq/index.html : Cloudflare Pages redirige alors /faq/ vers /faq (l'adresse canonique).
+  // Avec faq/index.html, il faisait l'inverse (/faq → /faq/) et Google voyait deux adresses par page.
+  const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, html)
 }
