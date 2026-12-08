@@ -21,10 +21,10 @@
       .k-tool #root[data-ssr] { visibility: hidden; }
     </style>
     <script>
-      // Même règle que main.tsx : bureau, PWA installée, /app, invitation ou fenêtre GitHub ouvrent l'outil.
+      // Même règle que main.tsx : bureau, PWA installée, /app, lien client /c/, invitation ou fenêtre GitHub ouvrent l'outil.
       (function () {
         var l = location, q = l.search
-        if ('__TAURI_INTERNALS__' in window || /^\/app(\/|$)/.test(l.pathname) || /[?&](invitation|gh-popup)(=|&|$)/.test(q) ||
+        if ('__TAURI_INTERNALS__' in window || /^\/(app|c)(\/|$)/.test(l.pathname) || /[?&](invitation|gh-popup)(=|&|$)/.test(q) ||
           (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true)
           document.documentElement.classList.add('k-tool')
       })()
