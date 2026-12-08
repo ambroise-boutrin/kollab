@@ -209,6 +209,33 @@ const fr = {
       { q: 'Je suis sur Trello, Notion ou Jira. Je dois tout refaire ?', a: 'Non. Exporte ton projet, dépose le fichier dans Tableau › Importer : tâches, colonnes, personnes et commentaires arrivent en 2 minutes.' },
       { q: 'Comment inviter mon équipe ?', a: "Page Groupe : crée un lien d'invitation, choisis le rôle, partage-le." },
     ],
+    /** Questions en plus, seulement sur la page FAQ (l'accueil garde les 9 premières). */
+    more: [
+      { title: 'Prix et abonnement', items: [
+        { q: 'Le prix est-il par personne ?', a: 'Non, par équipe. L’offre Équipe coûte 9,99 € par mois pour tout le groupe, jusqu’à 25 membres, ou 7,99 € par mois à l’année (95,88 € par an).' },
+        { q: 'C’est quoi l’offre Fondateur ?', a: 'Tout ce qu’a Équipe pour 3,99 € par mois, facturé 47,88 € par an, prix bloqué. Réservée aux 20 premières équipes, jusqu’au 30 avril 2027.' },
+        { q: 'Comment marche l’essai de 30 jours ?', a: 'L’offre Équipe est offerte 30 jours. Tu peux résilier en un clic avant la fin.' },
+        { q: 'Puis-je arrêter quand je veux ?', a: 'Oui. L’abonnement se renouvelle tout seul et se résilie en un clic, sans engagement au mois.' },
+        { q: 'Que change l’offre Équipe ?', a: '25 membres au lieu de 5, 20 Go de fichiers au lieu de 1 Go, Discord relié au chat, appels et visio à plusieurs.' },
+      ] },
+      { title: 'GitHub et le code', items: [
+        { q: 'Comment une tâche est-elle liée à GitHub ?', a: 'Chaque tâche a sa branche et sa PR. Tu crées la branche en un clic depuis la tâche.' },
+        { q: 'Peut-on relire une PR dans Kollab ?', a: 'Oui. Tu vois les tests et le diff, tu commentes, tu approuves et tu fusionnes. La tâche passe en Terminé à la fusion.' },
+        { q: 'Kollab marche-t-il sans code ?', a: 'Oui. Tableau, sprints, chat, documents et appels marchent sans GitHub. Kollab sert aussi aux équipes qui ne codent pas.' },
+      ] },
+      { title: 'Équipe et outils', items: [
+        { q: 'Peut-on relier Discord ?', a: 'Oui, avec l’offre Équipe. Tes salons Discord arrivent dans le chat de Kollab, dans les deux sens, fichiers compris.' },
+        { q: 'Peut-on s’appeler dans Kollab ?', a: 'Oui. Appels et visio depuis le chat, avec partage d’écran. À deux en Gratuit, à plusieurs avec l’offre Équipe.' },
+        { q: 'Un client peut-il suivre le projet ?', a: 'Oui. Partage-lui un lien : il suit l’avancement sans créer de compte.' },
+        { q: 'Les documents s’exportent-ils ?', a: 'Oui, en PDF en un clic. Les sprints aussi.' },
+        { q: 'Mon agenda apparaît-il dans Kollab ?', a: 'Oui. Le Planning montre tes rendez-vous Google, Outlook ou Apple à côté des échéances et des sprints.' },
+      ] },
+      { title: 'Installation et données', items: [
+        { q: 'Sur quels appareils ?', a: 'Dans le navigateur, sur iPhone et Android, et en app de bureau pour Windows, macOS et Linux.' },
+        { q: 'Pourquoi une alerte au lancement de l’app de bureau ?', a: 'L’app n’est pas encore signée. Sur Windows : « Informations complémentaires », puis « Exécuter quand même ». Ou installe Kollab depuis le navigateur, sans alerte.' },
+        { q: 'Et si je supprime quelque chose par erreur ?', a: 'Tout passe par la corbeille et reste récupérable pendant 30 jours.' },
+      ] },
+    ],
   },
   final: { sub: 'Gratuit jusqu’à 5 membres.', title: 'Lance ton prochain sprint sur Kollab.', try: 'Essayer gratuitement', demo: 'Voir la démo', discord: 'Rejoindre le Discord' },
   home: {
@@ -476,6 +503,32 @@ const en: Copy = {
       { q: 'What if I lose my connection?', a: 'Keep working. Everything syncs when you are back online.' },
       { q: 'I use Trello, Notion or Jira. Do I start over?', a: 'No. Export your project and drop the file in Board › Import: tasks, lists, people and comments arrive in 2 minutes.' },
       { q: 'How do I invite my team?', a: 'Group page: create an invite link, pick a role, share it.' },
+    ],
+    more: [
+      { title: 'Pricing and plans', items: [
+        { q: 'Is the price per person?', a: 'No, per team. The Team plan is €9.99 a month for the whole group, up to 25 members, or €7.99 a month billed yearly (€95.88 a year).' },
+        { q: 'What is the Founder offer?', a: 'Everything in Team for €3.99 a month, billed €47.88 a year, price locked. For the first 20 teams, until April 30, 2027.' },
+        { q: 'How does the 30-day trial work?', a: 'The Team plan is free for 30 days. You can cancel in one click before it ends.' },
+        { q: 'Can I stop whenever I want?', a: 'Yes. Your plan renews automatically and cancels in one click, with no monthly commitment.' },
+        { q: 'What does the Team plan add?', a: '25 members instead of 5, 20 GB of files instead of 1 GB, Discord linked to chat, group calls and video.' },
+      ] },
+      { title: 'GitHub and code', items: [
+        { q: 'How is a task linked to GitHub?', a: 'Every task gets its branch and its PR. You create the branch in one click from the task.' },
+        { q: 'Can I review a PR in Kollab?', a: 'Yes. See the checks and the diff, comment, approve and merge. The task moves to Done when it merges.' },
+        { q: 'Does Kollab work without code?', a: 'Yes. Board, sprints, chat, docs and calls work without GitHub. Teams that do not code use it too.' },
+      ] },
+      { title: 'Team and tools', items: [
+        { q: 'Can I link Discord?', a: 'Yes, on the Team plan. Your Discord channels show up in Kollab chat, both ways, files included.' },
+        { q: 'Can we call each other in Kollab?', a: 'Yes. Calls and video from the chat, with screen sharing. One-to-one on Free, groups on Team.' },
+        { q: 'Can a client follow the project?', a: 'Yes. Share a link: they follow progress without an account.' },
+        { q: 'Can I export documents?', a: 'Yes, to PDF in one click. Sprints too.' },
+        { q: 'Does my calendar show up in Kollab?', a: 'Yes. The Planning view shows your Google, Outlook or Apple events next to deadlines and sprints.' },
+      ] },
+      { title: 'Setup and data', items: [
+        { q: 'Which devices?', a: 'In the browser, on iPhone and Android, and as a desktop app for Windows, macOS and Linux.' },
+        { q: 'Why a warning when I open the desktop app?', a: 'The app is not signed yet. On Windows: "More info", then "Run anyway". Or install Kollab from the browser, with no warning.' },
+        { q: 'What if I delete something by mistake?', a: 'Everything goes to the trash and can be restored for 30 days.' },
+      ] },
     ],
   },
   final: { sub: 'Free up to 5 members.', title: 'Run your next sprint on Kollab.', try: 'Try it free', demo: 'See the demo', discord: 'Join the Discord' },

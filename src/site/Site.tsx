@@ -763,7 +763,7 @@ function RoadmapSection() {
   )
 }
 
-function FaqSection() {
+function FaqSection({ full = false }: { full?: boolean }) {
   return (
     <>
       {/* Questions fréquentes. */}
@@ -783,6 +783,25 @@ function FaqSection() {
           </div>
         </div>
       </section>
+      {/* Page FAQ : les questions en plus, par thème. */}
+      {full &&
+        t.faq.more.map((g) => (
+          <section key={g.title} className="k-section k-section-tight">
+            <div className="k-wrap k-faq-wrap">
+              <div>
+                <h2 className="k-h2 reveal">{g.title}</h2>
+              </div>
+              <div className="k-faq">
+                {g.items.map((f) => (
+                  <details key={f.q} className="reveal">
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        ))}
     </>
   )
 }
@@ -941,7 +960,7 @@ function FaqPage() {
   return (
     <main>
       <PageHead kicker={p.kicker} title={p.title} />
-      <FaqSection />
+      <FaqSection full />
       <FinalSection />
     </main>
   )

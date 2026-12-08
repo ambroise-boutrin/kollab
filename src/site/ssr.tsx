@@ -4,6 +4,7 @@
 import { Suspense } from 'react'
 import { renderToString } from 'react-dom/server'
 import Site from './Site'
+import { COPY } from './copy'
 
 export function render(): string {
   return renderToString(
@@ -11,4 +12,10 @@ export function render(): string {
       <Site />
     </Suspense>,
   )
+}
+
+/** Toutes les questions de la page FAQ d'une langue, pour les données structurées (FAQPage). */
+export function faq(lang: 'fr' | 'en'): { q: string; a: string }[] {
+  const f = COPY[lang].faq
+  return [...f.items, ...f.more.flatMap((g) => g.items)]
 }
