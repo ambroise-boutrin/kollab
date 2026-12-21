@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AvatarGroup } from '../components/Avatar'
 import { LinksCard } from '../components/LinksCard'
@@ -10,9 +10,12 @@ import { PrStatus } from '../components/PrLink'
 import { DockToggle } from '../components/Dock'
 import { Icon } from '../components/Icon'
 import { ActivityDialog, ActivityList, useActivity } from '../components/ActivityFeed'
+import { usePhone } from '../components/Modal'
 import { DEFAULT, HomeEditGrid, useHomeLayout, type WidgetId } from '../components/HomeLayout'
 import { boardProgress, boardTasks } from '../lib/sprints'
 import { DueBadge, TaskPrChip, daysUntil } from '../components/TaskExtras'
+import { askNewTask } from '../lib/newTask'
+import { useAdvance } from '../lib/useAdvance'
 
 const DOT: Record<string, string> = { todo: '#A3A9BA', doing: '#2F6FD0', review: '#D98A1C', done: '#2E7D4F' }
 import { useStore, useWorkspace } from '../lib/store'
@@ -21,6 +24,13 @@ import { KINDS, STATUSES, type Task, type TaskStatus } from '../lib/types'
 const NEXT: Record<TaskStatus, TaskStatus | null> = { todo: 'doing', doing: 'review', review: 'done', done: null }
 const NEXT_LABEL: Record<TaskStatus, string> = { todo: 'Commencer', doing: 'En revue', review: 'Terminer', done: '' }
 
+
+/** Tuile du haut : sur téléphone elle ouvre ce qu'elle compte, sur ordinateur elle informe. */
+function Tile({ to, className = '', color, children }: { to: string; className?: string; color: string; children: ReactNode }) {
+  const phone = usePhone()
+  const props = { className: `strip-tile ${className}`.trim(), style: { ['--tile' as string]: color } as CSSProperties }
+  return phone ? <Link to={to} {...props}>{children}</Link> : <div {...props}>{children}</div>
+}
 
 /** Accueil du projet, d'après la maquette : en-tête, tableau du sprint, PR à relire, liens. */
 export function Home() {
@@ -53,13 +63,17 @@ export function Home() {
 
   const activity = useActivity(12)
   const [history, setHistory] = useState(false)
+  const phone = usePhone()
+  const phoneAdvance = useAdvance()
 
   function advance(t: Task) {
+    if (phone) return phoneAdvance(t)
     const next = NEXT[t.status]
     if (next) void saveTask({ ...t, status: next })
   }
 
   function newTask() {
+    if (phone) return askNewTask()
     navigate('/tableau')
     setTimeout(() => window.dispatchEvent(new Event('kollab:new-task')), 50)
   }
@@ -95,7 +109,7 @@ export function Home() {
                     {t.prUrl ? <TaskPrChip task={t} /> : <Link to={`/tableau?tache=${t.id}`} className="day-link">Lier une branche</Link>}
                     {STATUSES.find((s) => s.id === t.status)?.label}{t.points != null ? ` · ${t.points} pts` : ''}
                   </span>
-                  <button className={`btn soft small next-${NEXT[t.status]}`} onClick={() => advance(t)}>{NEXT_LABEL[t.status]}</button>
+                  {!(phone && me?.role === 'guest') && <button className={`btn soft small next-${NEXT[t.status]}`} onClick={() => advance(t)}>{NEXT_LABEL[t.status]}</button>}
                 </li>
               ))}
             </ul>
@@ -222,17 +236,18 @@ export function Home() {
       </header>
 
       <div className="home-strip">
-        <div className="strip-tile" style={{ ['--tile' as string]: 'var(--accent)' }}>
+        <Tile to="/tableau?moi=1" color="var(--accent)">
           <b>{mine.length}</b><span>pour toi</span>
-        </div>
-        <div className="strip-tile" style={{ ['--tile' as string]: '#D98A1C' }}>
-          <b>{toReview.length}</b><span>en revue</span>
-        </div>
-        <div className="strip-tile sprint" style={{ ['--tile' as string]: 'var(--ok)' }}>
+        </Tile>
+        <Tile to="/tableau?statut=review" color="#D98A1C">
+          {/* Le tableau du téléphone montre le sprint : la tuile compte la même chose. */}
+          <b>{phone ? sprintTasks.filter((t) => t.status === 'review').length : toReview.length}</b><span>en revue</span>
+        </Tile>
+        <Tile to="/sprints" className="sprint" color="var(--ok)">
           <b>{pct} %</b><span>{progress.scope}</span>
           <i><em style={{ width: `${pct}%` }} /></i>
-        </div>
-        <Link to="/tableau" className="strip-tile late show-phone-flex" style={{ ['--tile' as string]: '#C93636' }}>
+        </Tile>
+        <Link to="/tableau?retard=1" className="strip-tile late show-phone-flex" style={{ ['--tile' as string]: '#C93636' }}>
           <b>{late.length}</b><span>en retard</span>
         </Link>
         <div className="strip-tile people" style={{ ['--tile' as string]: '#2F6FD0' }}>

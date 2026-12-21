@@ -6,17 +6,20 @@ export function Popover({
   children,
   className = '',
   label,
+  hold = false,
 }: {
   button: (p: { open: boolean; toggle: () => void }) => ReactNode
   children: (close: () => void) => ReactNode
   className?: string
   label: string
+  /** Une fenêtre est ouverte par-dessus : le menu l'attend sans se fermer. */
+  hold?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    if (!open || hold) return
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
@@ -29,7 +32,7 @@ export function Popover({
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, hold])
 
   return (
     <div className={`pop-anchor ${className}`} ref={ref}>

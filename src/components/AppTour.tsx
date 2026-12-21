@@ -9,7 +9,7 @@ const GUEST_STEPS: TourStep[] = [
   { path: '/', target: 'project', title: 'Ton équipe', text: 'Le projet que tu viens de rejoindre. Tu peux en rejoindre ou en créer d’autres ici.' },
   { path: '/', target: 'nav', title: 'Navigation', text: 'Tableau pour tes tâches, Chat pour l’équipe.' },
   { path: '/', target: 'members', title: 'Qui est là', text: 'Ton équipe, les gens en ligne en premier.' },
-  { path: '/tableau', target: 'new-task', title: 'Tes tâches', text: '« Mes tâches » montre ce qui t’est attribué. Tu peux aussi en créer.' },
+  { path: '/tableau', target: 'new-task', title: 'Tes tâches', text: '« Mes tâches » montre ce qui t’est attribué. Tu peux aussi en créer.', phone: { title: 'Tes tâches', text: '« Mes tâches » montre ce qui t’est attribué. Le + en ajoute une.' } },
   { path: '/chat', target: 'composer', title: 'Dis bonjour', text: 'Présente-toi à l’équipe. @ pour mentionner quelqu’un.' },
   { path: '/', target: 'profile', title: 'Ton profil', text: 'Ta photo, ton statut, et ton rôle à proposer dans Équipe.' },
 ]
@@ -18,7 +18,7 @@ const STEPS: TourStep[] = [
   { path: '/', target: 'project', title: 'Ton projet', text: 'Change de projet, crée-en un autre ou ouvre ses réglages.' },
   { path: '/', target: 'nav', title: 'Navigation', text: 'Accueil, tableau du sprint, chat et équipe.' },
   { path: '/', target: 'members', title: 'Qui est là', text: 'Les membres du projet, ceux en ligne en premier.' },
-  { path: '/tableau', target: 'new-task', title: 'Ajouter une tâche', text: 'Puis glisse-la de colonne en colonne.' },
+  { path: '/tableau', target: 'new-task', title: 'Ajouter une tâche', text: 'Puis glisse-la de colonne en colonne.', phone: { title: 'Le bouton +', text: 'Note une tâche ou un bug depuis n’importe quel écran.' } },
   { path: '/chat', target: 'composer', title: 'Le chat', text: '@ pour mentionner, /tache pour créer une tâche.' },
   { path: '/', target: 'profile', title: 'Ton compte', text: 'Profil, comptes liés, thème et réglages.' },
 ]

@@ -1,21 +1,23 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { APP_BASE } from '../lib/base'
 import { leaveDemo } from '../lib/store'
 import { LogoMark } from './Logo'
+import { usePhone } from './Modal'
 
 /**
  * Visite guidée de la démo : un projecteur met en lumière une zone de l'app,
  * le reste est assombri, et une bulle explique quoi faire. Chaque étape peut changer de page.
  * Les zones sont repérées par des attributs data-tour="…" dans les pages.
  */
-type Step = { path: string; target?: string; title: string; text: string }
+/** `phone` : les mots du téléphone, quand le geste n'est pas le même. */
+type Step = { path: string; target?: string; title: string; text: string; phone?: { title: string; text: string } }
 
 const STEPS: Step[] = [
   { path: '/', title: 'Bienvenue dans Kollab', text: "Une équipe d'exemple, déjà remplie. Le tour prend une minute." },
   { path: '/', target: 'nav', title: 'La navigation', text: 'Accueil, tableau, chat et équipe.' },
-  { path: '/tableau', target: 'column', title: 'Les colonnes du sprint', text: 'Glisse une carte pour la faire avancer.' },
+  { path: '/tableau', target: 'column', title: 'Les colonnes du sprint', text: 'Glisse une carte pour la faire avancer.', phone: { title: 'Tout le sprint', text: 'Une seule liste. Le bouton de droite fait avancer une tâche.' } },
   { path: '/tableau', target: 'task', title: 'Une tâche', text: "Ouvre-la pour l'attribuer en voyant la charge de chacun." },
-  { path: '/tableau', target: 'new-task', title: 'Nouvelle tâche', text: 'Type, estimation et PR liée.' },
+  { path: '/tableau', target: 'new-task', title: 'Nouvelle tâche', text: 'Type, estimation et PR liée.', phone: { title: 'Le bouton +', text: 'Note une tâche ou un bug depuis n’importe quel écran.' } },
   { path: '/chat', target: 'channels', title: 'Les salons', text: 'Un salon par sujet, en direct.' },
   { path: '/chat', target: 'composer', title: 'Le message', text: '@ pour mentionner, /tache pour créer une tâche.' },
   { path: '/', title: 'À toi', text: 'Explore, puis crée ton compte. C’est gratuit.' },
@@ -66,8 +68,10 @@ export type TourStep = Step
  * Visite à projecteur réutilisable : `steps` décrit les étapes, `finish` les
  * boutons de la dernière étape (reçoit la fonction de fermeture).
  */
-export function SpotlightTour({ steps: STEPS, onClose, finish }: { steps: Step[]; onClose: () => void; finish: (close: () => void) => React.ReactNode }) {
+export function SpotlightTour({ steps, onClose, finish }: { steps: Step[]; onClose: () => void; finish: (close: () => void) => React.ReactNode }) {
   const open = true
+  const phone = usePhone()
+  const STEPS = useMemo(() => (phone ? steps.map((s) => ({ ...s, ...s.phone })) : steps), [phone, steps])
   const [i, setI] = useState(0)
   const [box, setBox] = useState<Box | null>(null)
   const step = STEPS[i]
@@ -120,7 +124,7 @@ export function SpotlightTour({ steps: STEPS, onClose, finish }: { steps: Step[]
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, close])
+  }, [open, close, STEPS.length])
 
   const last = i === STEPS.length - 1
   const vw = window.innerWidth

@@ -63,6 +63,8 @@ interface Store {
   reactionChange: ReactionChange | null
   reload(): Promise<void>
   saveTask(task: Task): Promise<void>
+  /** Change seulement ces champs, à partir de la dernière version connue (pour annuler sans écraser le reste). */
+  patchTask(id: string, patch: Partial<Task>): Promise<void>
   createTask(partial: Pick<Task, 'title' | 'status'> & Partial<Task>): Promise<Task>
   deleteTask(id: string): Promise<void>
   /** Range des documents et fichiers : tout de suite à l'écran, remis en place si l'envoi échoue. */
@@ -324,6 +326,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saveTaskRef = useRef(saveTask)
   useEffect(() => { saveTaskRef.current = saveTask }, [saveTask])
 
+  const patchTask = useCallback(async (id: string, patch: Partial<Task>) => {
+    const latest = workspaceRef.current?.tasks.find((t) => t.id === id)
+    if (latest) await saveTask({ ...latest, ...patch })
+  }, [saveTask])
+
   const createTask = useCallback(
     async (partial: Pick<Task, 'title' | 'status'> & Partial<Task>) => {
       const sameColumn = workspace?.tasks.filter((t) => t.status === partial.status) ?? []
@@ -397,8 +404,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [online, workspace, user?.id],
   )
   const value = useMemo<Store>(
-    () => ({ backend, user, ready, loadError, workspace, groups, switchGroup, online: visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification }),
-    [user, ready, loadError, workspace, groups, switchGroup, visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification],
+    () => ({ backend, user, ready, loadError, workspace, groups, switchGroup, online: visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, patchTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification }),
+    [user, ready, loadError, workspace, groups, switchGroup, visibleOnline, incoming, messageUpdate, reactionChange, reload, saveTask, patchTask, createTask, deleteTask, moveToFolder, memberName, notifications, unread, markAllRead, removeNotification],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

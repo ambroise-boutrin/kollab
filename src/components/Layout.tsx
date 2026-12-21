@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { boardProgress } from '../lib/sprints'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { DEMO_SESSION, leaveDemo, useStore } from '../lib/store'
 import { PRESENCE, liveStatus, presenceOf, type Member } from '../lib/types'
 import { AppTour } from './AppTour'
@@ -16,6 +16,8 @@ import { usePhone } from './Modal'
 import { Popover } from './Popover'
 import { ProjectMark } from './ProjectMark'
 import { NotificationBell, usePushOpen } from './Notifications'
+import { QuickAdd } from './QuickAdd'
+import { askNewTask } from '../lib/newTask'
 import { InviteDialog } from './InviteDialog'
 import { ShareClientHost, openShareClient } from './ShareClientDialog'
 import { CommandPalette, openSearch } from './CommandPalette'
@@ -273,6 +275,13 @@ export function Layout() {
   const openNew = useCallback(() => setCreating('create'), [])
   const { pathname } = useLocation()
   const onHome = pathname === '/'
+  const canWrite = !!workspace && workspace.members.find((m) => m.id === (user?.id ?? 'me'))?.role !== 'guest'
+  // Téléphone : une page s'ouvre en haut, pas là où la précédente était défilée. Le retour garde sa place.
+  const phone = usePhone()
+  const back = useNavigationType() === 'POP'
+  useLayoutEffect(() => {
+    if (phone && !back) window.scrollTo(0, 0)
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const platformAdmin = usePlatformAdmin()
   const myOpen = workspace?.tasks.filter((t) => t.assigneeIds.includes(user?.id ?? 'me') && t.status !== 'done').length ?? 0
 
@@ -351,6 +360,11 @@ export function Layout() {
           <Icon name="search" size={22} />
           Chercher
         </button>
+        {canWrite && (
+          <button className="tab-add" aria-label="Nouvelle tâche" data-tour="new-task" onClick={() => askNewTask()}>
+            <span><Icon name="plus" size={24} /></span>
+          </button>
+        )}
         {TABS.slice(2).map((n) => (
           <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? 'active' : '')}>
             <Icon name={n.icon} size={22} />
@@ -394,6 +408,7 @@ export function Layout() {
       {inviting && workspace && <InviteOrNudge onClose={() => setInviting(false)} />}
       {workspace && <ShareClientHost />}
       {account && <PhoneAccount onClose={() => setAccount(false)} />}
+      {workspace && <QuickAdd />}
       {!DEMO_SESSION && <AppTour />}
       <DesktopMenu onNewProject={openNew} />
     </div>

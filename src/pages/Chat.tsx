@@ -13,6 +13,7 @@ import { LogoMark } from '../components/Logo'
 import { PrStatus } from '../components/PrLink'
 import { useToast } from '../components/Toast'
 import { ghToken, listPulls, projectRepo } from '../lib/github'
+import { findMention } from '../lib/mention'
 import { useStore, useWorkspace } from '../lib/store'
 import { STATUSES, type Attachment, type Channel, type DiscordAccount, type DiscordGuild, type DiscordLink, type Member, type Message, type Task } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
@@ -231,8 +232,8 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
     return () => clearTimeout(t)
   }, [lastId])
 
-  // Message ouvert depuis la recherche : on le montre et on le surligne un instant.
-  const wantedMsg = docked ? null : params.get('message')
+  // Message ouvert depuis la recherche ou une notification : on le montre et on le surligne un instant.
+  const wantedMsg = docked ? null : params.get('message') ?? (channelId === wanted ? findMention(messages, params.get('mention'))?.id ?? null : null)
   const [found, setFound] = useState<string | null>(null)
   const hasWanted = !!wantedMsg && messages.some((m) => m.id === wantedMsg)
   useEffect(() => {

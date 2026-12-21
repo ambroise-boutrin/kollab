@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { useToast } from './Toast'
 import { addDays, isoDay } from '../lib/sprints'
+import { findMention } from '../lib/mention'
 import { usePrState } from '../lib/prState'
 import { useStore } from '../lib/store'
 import type { Task, TaskComment } from '../lib/types'
@@ -156,9 +158,29 @@ export function TaskComments({ task, compact = false }: { task: Task; compact?: 
     return () => { alive = false; clearInterval(every); document.removeEventListener('visibilitychange', onShow) }
   }, [backend, task.id])
 
+  // Téléphone : la fiche s'ouvre en haut, sauf depuis une notification (droit sur le commentaire).
+  // Ensuite elle ne descend que pour montrer ce que je viens d'envoyer.
+  const [params] = useSearchParams()
+  const mention = compact ? params.get('mention') : null
+  const seen = useRef<number | null>(null)
+  const [found, setFound] = useState<string | null>(null)
   useEffect(() => {
-    if (list?.length) endRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [list?.length])
+    if (!list) return
+    if (!compact) {
+      if (list.length) endRef.current?.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    const before = seen.current
+    seen.current = list.length
+    if (before !== null) {
+      if (list.length > before && list.at(-1)?.authorId === meId) endRef.current?.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    const c = findMention(list, mention)
+    if (!c) return
+    document.getElementById(`com-${c.id}`)?.scrollIntoView({ block: 'center' })
+    setFound(c.id)
+  }, [list?.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Suggestions de mention : le mot en cours commence par @.
   const at = /(^|\s)@([\p{L}-]*)$/u.exec(text)
@@ -189,7 +211,7 @@ export function TaskComments({ task, compact = false }: { task: Task; compact?: 
             const mine = c.authorId === meId
             const m = members.find((x) => x.id === c.authorId)
             return (
-              <div key={c.id} className={`tc-item${mine ? ' mine' : ''}`}>
+              <div key={c.id} id={`com-${c.id}`} className={`tc-item${mine ? ' mine' : ''}${found === c.id ? ' found' : ''}`}>
                 {m ? <Avatar member={m} size={34} /> : <span className="tc-ghost" />}
                 <div>
                   <div className="tc-meta">{mine ? <><span>{ago(c.createdAt)} · </span><b>Toi</b></> : <><b>{m?.name.split(/\s+/)[0] ?? 'Ancien membre'}</b><span> · {ago(c.createdAt)}</span></>}</div>

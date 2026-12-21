@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { mentionLink, plainText, replyTarget } from '../lib/mention'
 import { pushEnabled, pushSupport, syncPush } from '../lib/push'
 import { useStore } from '../lib/store'
 import type { AppNotification } from '../lib/types'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
+import { usePhone } from './Modal'
 import { openPlans } from './Plans'
 import { Popover } from './Popover'
+import { ReplySheet } from './ReplySheet'
 import { useToast } from './Toast'
 
 function ago(iso: string) {
@@ -22,6 +26,7 @@ function ago(iso: string) {
 export function usePushOpen() {
   const { notifications, workspace, groups, switchGroup, backend } = useStore()
   const navigate = useNavigate()
+  const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const [wanted, setWanted] = useState<string | null>(() => params.get('notif'))
 
@@ -51,23 +56,32 @@ export function usePushOpen() {
     setWanted(null)
     void (async () => {
       if (n.groupId && n.groupId !== workspace?.group.id && groups.some((g) => g.id === n.groupId)) await switchGroup(n.groupId)
-      if (n.link) navigate(n.link)
+      const to = phone ? mentionLink(n) : n.link
+      if (to) navigate(to)
     })()
-  }, [wanted, notifications, workspace, groups, switchGroup, navigate])
+  }, [wanted, notifications, workspace, groups, switchGroup, navigate, phone])
 }
 
 /** Cloche avec le nombre de notifications non lues (attribution, mention, invitation, arrivée). */
 export function NotificationBell() {
-  const { notifications, unread, markAllRead, removeNotification, workspace, groups, switchGroup, backend } = useStore()
+  const { notifications, unread, markAllRead, removeNotification, workspace, groups, switchGroup, backend, user } = useStore()
   const navigate = useNavigate()
   const toast = useToast()
+  // Téléphone : on répond à une mention d'ici, la liste reste ouverte derrière la fenêtre.
+  const phone = usePhone()
+  const [reply, setReply] = useState<AppNotification | null>(null)
+  const [answered, setAnswered] = useState<string[]>([])
+  const field = useRef<HTMLTextAreaElement>(null)
+  const readOnly = workspace?.members.find((m) => m.id === (user?.id ?? 'me'))?.role === 'guest'
+  const canReply = (n: AppNotification) => phone && !readOnly && !!replyTarget(n) && (!n.groupId || n.groupId === workspace?.group.id)
 
   async function open(n: AppNotification, close: () => void) {
     close()
     if (n.kind === 'invited') return
     if (n.groupId && n.groupId !== workspace?.group.id && groups.some((g) => g.id === n.groupId)) await switchGroup(n.groupId)
     if (n.kind === 'upgrade') return openPlans()
-    if (n.link) navigate(n.link)
+    const to = phone ? mentionLink(n) : n.link
+    if (to) navigate(to)
   }
 
   async function join(n: AppNotification, close: () => void) {
@@ -93,9 +107,11 @@ export function NotificationBell() {
   const actor = (n: AppNotification) => workspace?.members.find((m) => m.id === n.actorId)
 
   return (
+    <>
     <Popover
       label="Notifications"
       className="notif-pop"
+      hold={!!reply}
       button={({ open: isOpen, toggle }) => (
         <button
           className="icon-btn notif-btn"
@@ -123,7 +139,7 @@ export function NotificationBell() {
                   {actor(n) ? <Avatar member={actor(n)} size={30} /> : <span className="notif-icon"><Icon name={n.kind === 'invited' ? 'group' : n.kind === 'mention' ? 'chat' : n.kind === 'upgrade' ? 'sparkle' : 'board'} size={16} /></span>}
                   <span className="pop-grow">
                     <strong>{n.title}</strong>
-                    <span className="muted">{n.body}</span>
+                    <span className="muted">{phone ? plainText(n.body) : n.body}</span>
                   </span>
                   <small className="muted">{ago(n.createdAt)}</small>
                 </button>
@@ -133,6 +149,15 @@ export function NotificationBell() {
                     <button className="btn small soft" onClick={() => void removeNotification(n.id)}>Refuser</button>
                   </div>
                 )}
+                {canReply(n) && (answered.includes(n.id) ? (
+                  <p className="notif-answered"><Icon name="check" size={16} /> Répondu</p>
+                ) : (
+                  <button className="notif-reply" aria-label={`Répondre : ${n.title}`} onClick={() => {
+                    // Fenêtre et clavier dans le même appui (condition d'iOS pour ouvrir le clavier).
+                    flushSync(() => setReply(n))
+                    field.current?.focus()
+                  }}>Répondre</button>
+                ))}
               </div>
             ))}
           </div>
@@ -144,5 +169,9 @@ export function NotificationBell() {
         </>
       )}
     </Popover>
+    {reply && (
+      <ReplySheet n={reply} field={field} onClose={() => setReply(null)} onSent={() => { setAnswered((l) => [...l, reply.id]); setReply(null) }} />
+    )}
+    </>
   )
 }

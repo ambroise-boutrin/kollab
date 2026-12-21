@@ -8,8 +8,8 @@ const githubMock = require('./github-mock.cjs')
 
 // L'app n'existe qu'en français : la version anglaise change seulement ce qu'on tape.
 const T = {
-  fr: { chatA: 'Je relis ta PR ', chatB: ' ce soir 👍', task: '/tache Export PDF du sprint', doc: ['Décision', 'Qui', 'Quand', 'Export PDF', 'Léa', 'Sprint 4'], phone: 'Je prends la relecture', },
-  en: { chatA: 'Reviewing your PR tonight ', chatB: ' 👍', task: '/tache Sprint PDF export', doc: ['Decision', 'Who', 'When', 'PDF export', 'Léa', 'Sprint 4'], phone: 'I’ll take the review' },
+  fr: { chatA: 'Je relis ta PR ', chatB: ' ce soir 👍', task: '/tache Export PDF du sprint', doc: ['Décision', 'Qui', 'Quand', 'Export PDF', 'Léa', 'Sprint 4'], phone: 'Je relis ce soir', bug: 'Export PDF vide sur iPhone' },
+  en: { chatA: 'Reviewing your PR tonight ', chatB: ' 👍', task: '/tache Sprint PDF export', doc: ['Decision', 'Who', 'When', 'PDF export', 'Léa', 'Sprint 4'], phone: 'Reviewing it tonight', bug: 'Empty PDF export on iPhone' },
 }
 
 /** Modifie les données de la démo (gardées dans le navigateur), puis recharge. */
@@ -185,29 +185,33 @@ const scenes = {
     await finish(s, 'accueil' + (lang === 'en' ? '-en' : ''))
   },
 
-  // Téléphone : l'accueil, le tableau, une tâche, puis un message dans le chat.
+  // Téléphone : répondre depuis la cloche, le sprint en une seule liste, puis un bug noté avec un +.
+  // Le cadre du site coupe le bas de l'écran : tout ce qui compte se passe dans les trois quarts du haut.
   async telephone(lang, t) {
     const s = await open({ lang, width: 390, height: 844, phone: true })
     await boot(s, '/')
     await action(s)
     await sleep(1300)
-    await s.page.mouse.wheel(0, 0)
-    await s.page.evaluate(() => document.scrollingElement.scrollTo({ top: 260, behavior: 'smooth' }))
-    await sleep(1300)
-    await click(s, s.page.locator('a', { hasText: /^Tableau$/ }).last(), { pause: 300 })
-    await sleep(1400)
-    await click(s, s.page.locator('.task', { hasText: 'Invitations par lien' }).first(), { pause: 300 })
-    await sleep(2000)
-    await s.page.keyboard.press('Escape')
-    await sleep(500)
-    await click(s, s.page.locator('a', { hasText: /^Chat$/ }).last(), { pause: 300 })
-    await sleep(1300)
-    await click(s, s.page.locator('.composer textarea, .composer input[type=text]').first(), { pause: 300 })
-    await sleep(400)
-    await type(s, t.phone, 60)
+    await click(s, s.page.locator('.topbar .notif-btn'), { pause: 200 })
+    await sleep(900)
+    await click(s, s.page.locator('.notif-reply').first(), { pause: 200 })
+    await sleep(600)
+    await type(s, t.phone, 45)
     await sleep(300)
-    await s.page.keyboard.press('Enter')
-    await sleep(1800)
+    await click(s, s.page.locator('.qr-send'), { pause: 200 })
+    await sleep(1500)
+    await click(s, s.page.locator('.tabbar a', { hasText: 'Tableau' }), { pause: 200 })
+    await sleep(1200)
+    await s.page.evaluate(() => scrollTo({ top: 9999, behavior: 'smooth' }))
+    await sleep(1500)
+    await s.page.evaluate(() => scrollTo({ top: 0, behavior: 'smooth' }))
+    await sleep(1100)
+    await click(s, s.page.locator('#statut-todo .column-add'), { pause: 200 })
+    await sleep(600)
+    await type(s, t.bug, 45)
+    await sleep(300)
+    await click(s, s.page.locator('.qa-actions .bug'), { pause: 200 })
+    await sleep(2400)
     await finish(s, 'telephone' + (lang === 'en' ? '-en' : ''), { posterAt: 0.8 })
   },
 }
