@@ -180,4 +180,4 @@ async function finish(s, name, { posterAt, outW } = {}) {
   console.log(`  ${name} : ${dur.toFixed(1)} s, ${(fs.statSync(mp4).size / 1024).toFixed(0)} Ko`)
 }
 
-module.exports = { BASE, open, action, moveTo, center, click, drag, type, tap, sleep, finish }
+module.exports = { BASE, OUT, open, action, moveTo, center, click, drag, type, tap, sleep, finish }

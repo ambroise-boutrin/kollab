@@ -1,8 +1,9 @@
 // Tourne les vidéos du site vitrine à partir de la démo de l'app.
 // node scripts/vitrine/film.cjs            → toutes, en français et en anglais
 // node scripts/vitrine/film.cjs chat en    → une seule
+const path = require('path')
 const L = require('./lib.cjs')
-const { BASE, open, action, click, drag, type, sleep, finish, moveTo, center } = L
+const { BASE, OUT, open, action, click, drag, type, sleep, finish, moveTo, center } = L
 
 const githubMock = require('./github-mock.cjs')
 
@@ -108,7 +109,7 @@ const scenes = {
 
   // Revues : la PR, ses tests, Approuver, Fusionner. La tâche passe en Terminé.
   async revues(lang) {
-    const s = await open({ lang, width: 1520, height: 961, storage: { 'kollab-gh-token': 'film' } })
+    const s = await open({ lang, width: 1520, height: 961, storage: { 'kollab-gh-linked': '1' } })
     await s.page.route('https://api.github.com/**', githubMock(lang))
     await boot(s, '/')
     await patchDemo(s, `
@@ -213,6 +214,27 @@ const scenes = {
     await click(s, s.page.locator('.qa-actions .bug'), { pause: 200 })
     await sleep(2400)
     await finish(s, 'telephone' + (lang === 'en' ? '-en' : ''), { posterAt: 0.8 })
+  },
+
+  // Images fixes de la page de connexion (une seule fois, l'app n'existe qu'en français).
+  async connexion(lang) {
+    if (lang === 'en') return
+    const s = await open({ lang })
+    const still = async (name) => {
+      await s.page.addStyleTag({ content: '#k-cur{display:none}' })
+      await sleep(500)
+      await s.page.screenshot({ path: path.join(OUT, name + '.png'), scale: 'css' })
+      console.log('  ' + name)
+    }
+    await boot(s, '/chat')
+    await still('chat')
+    await s.page.goto(BASE + '/app/tableau'); await sleep(1200)
+    await click(s, s.page.locator('.task', { hasText: 'Table des groupes' }))
+    await sleep(700)
+    await click(s, s.page.locator('.task-modal').getByText('Léa Martin').last())
+    await sleep(600)
+    await still('tableau-attribution')
+    await s.browser.close()
   },
 }
 
