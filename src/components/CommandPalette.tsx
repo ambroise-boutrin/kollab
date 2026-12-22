@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useCall } from '../lib/calls'
+import { askNewTask } from '../lib/newTask'
 import { NOTE_KINDS } from '../lib/noteKinds'
 import { boardTasks } from '../lib/sprints'
 import { useStore } from '../lib/store'
@@ -9,6 +10,7 @@ import { KINDS, PRESENCE, STATUSES, presenceOf, type DocumentItem, type Member, 
 import { ago } from './ActivityFeed'
 import { Avatar } from './Avatar'
 import { Icon, type IconName } from './Icon'
+import { usePhone } from './Modal'
 import { openPlans } from './Plans'
 
 type Kind = 'action' | 'page' | 'task' | 'note' | 'file' | 'person' | 'channel' | 'link' | 'message'
@@ -128,6 +130,7 @@ export function CommandPalette() {
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const me = user?.id ?? 'me'
+  const phone = usePhone()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -183,7 +186,7 @@ export function CommandPalette() {
   const items = useMemo<Item[]>(() => {
     if (!ws) return []
     const onBoard = new Set(boardTasks(ws).map((t) => t.id))
-    const newTask = () => { navigate('/tableau'); setTimeout(() => window.dispatchEvent(new Event('kollab:new-task')), 50) }
+    const newTask = () => { if (phone) return void askNewTask(); navigate('/tableau'); setTimeout(() => window.dispatchEvent(new Event('kollab:new-task')), 50) }
     return [
       { id: 'a-task', kind: 'action', group: 'Actions', label: 'Nouvelle tâche', icon: 'plus', run: newTask, words: 'creer ajouter tache' },
       { id: 'a-note', kind: 'action', group: 'Actions', label: 'Nouveau document', icon: 'doc', to: '/documents?nouveau=1', words: 'creer ecrire note texte' },
@@ -212,7 +215,7 @@ export function CommandPalette() {
       ...ws.channels.map((c): Item => ({ id: `c-${c.id}`, kind: 'channel', group: 'Salons et liens', label: `#${c.name}`, icon: 'chat', to: `/chat?salon=${c.id}`, words: c.name })),
       ...ws.links.map((l): Item => ({ id: `l-${l.id}`, kind: 'link', group: 'Salons et liens', label: l.title, hint: l.url.replace(/^https?:\/\//, ''), icon: 'link', run: () => window.open(l.url, '_blank', 'noopener'), words: l.url })),
     ]
-  }, [ws, navigate])
+  }, [ws, navigate, phone])
 
   const msgItems = useMemo<Item[]>(() => {
     if (!ws) return []

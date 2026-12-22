@@ -77,8 +77,8 @@ const fr = {
     },
     phone: {
       title: 'Dans ta poche aussi.',
-      text: 'Une vraie app sur ton téléphone. Hors ligne, tout part au retour du réseau.',
-      video: "Démonstration sur téléphone : l'accueil, une tâche ouverte, puis un message envoyé dans le chat",
+      text: 'Réponds, avance une tâche ou note un bug en quelques gestes. Hors ligne, tout part au retour du réseau.',
+      video: 'Démonstration sur téléphone : une réponse depuis une notification, le sprint en une seule liste, puis un bug noté',
     },
     docs: {
       title: 'Des documents qui font pro.',
@@ -372,8 +372,8 @@ const en: Copy = {
     },
     phone: {
       title: 'In your pocket too.',
-      text: 'A real app on your phone. Offline, everything syncs when you are back.',
-      video: 'Phone demo: the home screen, an open task, then a message sent in the chat',
+      text: 'Reply, move a task or log a bug in a few taps. Offline, everything syncs when you are back.',
+      video: 'Phone demo: a reply from a notification, the sprint in a single list, then a bug logged',
     },
     docs: {
       title: 'Documents that look professional.',
@@ -638,6 +638,17 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.31': {
+    title: 'Fewer taps on phone',
+    items: [
+      'Reply to a mention from the bell, without opening the chat',
+      'Board: the whole sprint in a single list, grouped by status',
+      'A + button on every screen, to log a task or a bug',
+      'Tapping a notification opens the message itself, highlighted',
+      'Home tiles open what they count, and “Finish” can be undone',
+      'Buttons that are easier to tap',
+    ],
+  },
   '0.6.30': {
     title: 'A real iPhone app',
     items: [

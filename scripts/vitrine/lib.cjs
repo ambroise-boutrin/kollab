@@ -34,6 +34,35 @@ const OVERLAY = `
   if (document.body) add(); else addEventListener('DOMContentLoaded', add)
 })()`
 
+// Clavier d'iPhone (le navigateur sans écran n'en a pas) : il monte quand un champ est actif,
+// et l'app remonte ses fenêtres au-dessus, comme sur un vrai téléphone.
+const KEYBOARD = (lang) => `
+(() => {
+  const H = 300, vv = new EventTarget()
+  let up = 0
+  Object.defineProperties(vv, { height: { get: () => innerHeight - up }, width: { get: () => innerWidth }, offsetTop: { get: () => 0 }, offsetLeft: { get: () => 0 }, scale: { get: () => 1 } })
+  Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true })
+  const rows = ${JSON.stringify(lang === 'en' ? ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] : ['azertyuiop', 'qsdfghjklm', 'wxcvbn'])}
+  const css = '#k-kb{position:fixed;z-index:2147483000;left:0;right:0;bottom:0;height:' + H + 'px;padding:8px 3px 0;background:#D1D4DB;display:flex;flex-direction:column;gap:11px;transform:translateY(100%);transition:transform .22s ease-out;pointer-events:none;font:400 22px -apple-system,Inter,system-ui,sans-serif;color:#000}' +
+    '#k-kb.on{transform:none}#k-kb div{display:flex;justify-content:center;gap:6px}#k-kb b{flex:0 0 32.6px;height:43px;border-radius:5px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.3);display:grid;place-items:center;font-weight:400}' +
+    '#k-kb b.x{background:#ABB0BC;flex-basis:44px;font-size:16px}#k-kb b.sp{flex:1;font-size:16px;margin:0 0}#k-kb b.w{flex-basis:88px}#k-kb b.dn{background:#ABB0BC}'
+  let kb
+  const add = () => {
+    if (kb) return
+    const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s)
+    kb = document.createElement('div'); kb.id = 'k-kb'
+    const key = (c) => '<b data-k="' + c + '">' + c + '</b>'
+    kb.innerHTML = '<div>' + [...rows[0]].map(key).join('') + '</div><div>' + [...rows[1]].map(key).join('') + '</div><div><b class="x">⇧</b>' + [...rows[2]].map(key).join('') + '<b class="x">⌫</b></div><div><b class="x w">123</b><b class="sp" data-k=" ">${lang === 'en' ? 'space' : 'espace'}</b><b class="x w">${lang === 'en' ? 'return' : 'retour'}</b></div>'
+    document.body.appendChild(kb)
+  }
+  if (document.body) add(); else addEventListener('DOMContentLoaded', add)
+  const field = (e) => e && e.matches && e.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])')
+  const set = (on) => { if (!!up === on) return; up = on ? H : 0; kb.classList.toggle('on', on); vv.dispatchEvent(new Event('resize')) }
+  addEventListener('focusin', (e) => field(e.target) && set(true), true)
+  addEventListener('focusout', () => setTimeout(() => field(document.activeElement) || set(false), 40), true)
+  addEventListener('keydown', (e) => { const k = kb.querySelector('[data-k="' + (e.key || '').toLowerCase().replace(/["\\\\]/g, '') + '"]'); if (k) { k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), 90) } }, true)
+})()`
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function open({ width = 1360, height = 860, phone = false, lang = 'fr', storage = {} } = {}) {
@@ -52,6 +81,7 @@ async function open({ width = 1360, height = 860, phone = false, lang = 'fr', st
     try { sessionStorage.setItem('kollab-demo-tour', 'done'); for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v) } catch {}
   }, storage)
   if (phone) await ctx.addInitScript(() => { window.__kTouch = true })
+  if (phone) await ctx.addInitScript(KEYBOARD(lang))
   await ctx.addInitScript(OVERLAY)
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('  erreur page :', e.message))

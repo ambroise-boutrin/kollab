@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.6.31",
+    "date": "2026-12-22",
+    "title": "Moins de gestes sur téléphone",
+    "items": [
+      "Réponds à une mention depuis la cloche, sans ouvrir le chat",
+      "Tableau : tout le sprint en une seule liste, rangée par statut",
+      "Un bouton + sur chaque écran, pour noter une tâche ou un bug",
+      "Toucher une notification ouvre le message lui-même, surligné",
+      "Les tuiles de l'accueil ouvrent ce qu'elles comptent, et « Terminer » s'annule",
+      "Des boutons plus faciles à toucher"
+    ]
+  },
+  {
     "version": "0.6.30",
     "date": "2026-12-02",
     "title": "Une vraie app iPhone",

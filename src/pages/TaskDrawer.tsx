@@ -6,6 +6,7 @@ import { PrPicker } from '../components/PrLink'
 import { DueField, TaskComments } from '../components/TaskExtras'
 import { Modal, usePhone } from '../components/Modal'
 import { useToast } from '../components/Toast'
+import { sayCreated } from '../lib/newTask'
 import { useStore, useWorkspace } from '../lib/store'
 import { KINDS, STATUSES, type Task, type TaskKind, type TaskStatus } from '../lib/types'
 
@@ -76,13 +77,14 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
       titleRef.current?.focus()
       return
     }
-    await createTask({ title, status: draft.status, kind: draft.kind, points: draft.points, description: draft.description, assigneeIds: draft.assigneeIds, prUrl: draft.prUrl, dueOn: draft.dueOn ?? null, ...(draft.sprintId !== undefined ? { sprintId: draft.sprintId } : {}) })
+    const made = await createTask({ title, status: draft.status, kind: draft.kind, points: draft.points, description: draft.description, assigneeIds: draft.assigneeIds, prUrl: draft.prUrl, dueOn: draft.dueOn ?? null, ...(draft.sprintId !== undefined ? { sprintId: draft.sprintId } : {}) })
     for (const id of draft.assigneeIds) {
       const name = members.find((m) => m.id === id)?.name ?? ''
       void backend.notifyDiscord({ type: 'task_assigned', taskTitle: title, assignee: name })
     }
     toast('Tâche créée')
     onClose()
+    if (phone) sayCreated(made.id)
   }
 
   async function remove() {
