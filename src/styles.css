@@ -2205,7 +2205,7 @@ body.he-sizing, body.he-sizing * { cursor: nwse-resize !important; user-select: 
 .he-hide { border: 0; border-radius: 8px; padding: 6px 8px; background: #F1F2F6; color: #14142B; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .he-hide:hover { background: #E4E6EE; }
 .he-content { flex: 1; min-height: 0; margin-top: 12px; overflow: hidden; pointer-events: none; opacity: .5; }
-.he-content > .card { box-shadow: none; padding: 0; background: none; }
+.he-content > .card, .he-content > .card.has-late { box-shadow: none; border: 0; padding: 0; background: none; }
 .he-content > .card > :first-child:has(> h2), .he-content > .card > h2:first-child { display: none; }
 .he-corner { position: absolute; right: 8px; bottom: 8px; width: 14px; height: 14px; border-right: 3px solid #A3A9BA; border-bottom: 3px solid #A3A9BA; border-radius: 0 0 4px 0; cursor: nwse-resize; touch-action: none; }
 .he-corner::before { content: ''; position: absolute; inset: -10px; }
