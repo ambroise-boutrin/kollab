@@ -19,13 +19,15 @@ export interface PromptField {
  * Petite fenêtre au centre pour saisir un ou deux champs (nom, adresse, mot de passe…).
  * `onSubmit` renvoie un message d'erreur à afficher, ou rien si c'est bon.
  */
-export function PromptDialog({ title, fields, confirm, onSubmit, onClose, children }: {
+export function PromptDialog({ title, fields, confirm, onSubmit, onClose, children, extra }: {
   title: string
   fields: PromptField[]
   confirm: string
   onSubmit: (values: Record<string, string>) => Promise<string | void> | string | void
   onClose: () => void
   children?: ReactNode
+  /** Action à part, sous les champs (supprimer, par exemple). */
+  extra?: ReactNode
 }) {
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.name, f.initial ?? ''])))
   const [error, setError] = useState<string | null>(null)
@@ -72,6 +74,7 @@ export function PromptDialog({ title, fields, confirm, onSubmit, onClose, childr
           </label>
         ))}
         {error && <p className="prompt-error" role="alert">{error}</p>}
+        {extra}
         <div className="prompt-foot">
           <button type="button" className="btn soft" onClick={onClose}>Annuler</button>
           <button className="btn" disabled={busy}>{confirm}</button>

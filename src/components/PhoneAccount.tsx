@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDialog } from '../lib/useDialog'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Avatar } from './Avatar'
@@ -31,11 +32,7 @@ export function PhoneAccount({ onClose }: { onClose: () => void }) {
     void pushEnabled().then(setPush).catch(() => setPush(false))
   }, [backend])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   if (!me) return null
   const go = (to: string) => { onClose(); navigate(to) }
@@ -66,7 +63,7 @@ export function PhoneAccount({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div className="wizard-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="wizard projects-screen" role="dialog" aria-modal="true" aria-label="Mon compte">
+      <div ref={dialog} className="wizard projects-screen" role="dialog" aria-modal="true" aria-label="Mon compte">
         <header className="pt-head ac-head">
           <button className="wz-text-btn accent" onClick={onClose}>Fermer</button>
           <span>Mon compte</span>
@@ -108,7 +105,7 @@ export function PhoneAccount({ onClose }: { onClose: () => void }) {
             </button>
             <button onClick={() => go('/reglages#notifications')}>
               <span className="ac-key">Notifications</span>
-              {push == null ? null : push ? <b style={{ color: 'var(--ok)' }}>Activées</b> : <em>Activer</em>}
+              {push == null ? null : push ? <b style={{ color: 'var(--ok-ink)' }}>Activées</b> : <em>Activer</em>}
             </button>
             <button onClick={() => go('/reglages#apparence')}>
               <span className="ac-key">Apparence</span>

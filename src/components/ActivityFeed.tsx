@@ -75,7 +75,7 @@ function Row({ a, members, time }: { a: ActivityItem; members: Member[]; time: s
     <>
       {who ? <Avatar member={who} size={28} /> : <span className="act-blank" aria-hidden="true" />}
       <span className="act-text">
-        <b>{who ? who.name.split(/\s+/)[0] : a.actorId ? 'Ancien membre' : 'Équipe'}</b> <span className="act-verb" style={{ color: COLOR[a.target] ?? 'var(--accent)' }}>{verb}</span> {what}
+        <b>{who ? who.name.split(/\s+/)[0] : a.actorId ? 'Ancien membre' : 'Équipe'}</b> <span className="act-verb" style={{ color: `color-mix(in srgb, ${COLOR[a.target] ?? 'var(--accent)'} 62%, var(--text))` }}>{verb}</span> {what}
       </span>
       <span className="muted act-at">{time}</span>
     </>

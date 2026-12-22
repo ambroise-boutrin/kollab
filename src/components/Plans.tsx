@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useDialog } from '../lib/useDialog'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Avatar } from './Avatar'
@@ -238,11 +239,7 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
   const [sel, setSel] = useState<Plan>(chosen === 'founder' ? 'founder' : chosen ? 'team' : paid ? billing.plan : 'team')
   const [yearly, setYearly] = useState(chosen ? chosen === 'team_year' : billing.period === 'year')
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   const offer: Offer | null = sel === 'team' ? (yearly ? 'team_year' : 'team_month') : sel === 'founder' ? 'founder' : null
   const go = async () => {
@@ -276,7 +273,7 @@ function PlansDialog({ billing, groupName, isAdmin, chosen, onPay, onPortal, onC
 
   return createPortal(
     <div className="modal-back sheet-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+      <div ref={dialog} className="modal plans" role="dialog" aria-modal="true" aria-labelledby="plans-title">
         <div className="plans-head">
           <div>
             <h2 id="plans-title">{chosen ? `Dernière étape : l’offre de ${groupName}` : `Choisis l’offre de ${groupName}`}</h2>
@@ -349,14 +346,10 @@ function LockDialog({ billing, isAdmin, onPay, onClose }: { billing: Billing; is
   const navigate = useNavigate()
   const members = workspace?.members ?? []
   const extra = members.length - 4
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
   return createPortal(
     <div className="modal-back sheet-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+      <div ref={dialog} className="modal lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
         <button className="icon-btn plans-close" aria-label="Voir en lecture seule" onClick={onClose}><Icon name="close" size={18} /></button>
         <div className="lock-faces" aria-hidden="true">
           {members.slice(0, 4).map((m) => <Avatar key={m.id} member={m} size={44} />)}
@@ -397,11 +390,7 @@ function NudgeDialog({ kind, billing, isAdmin, onPay, onPortal, onLater, onClose
   const toast = useToast()
   const navigate = useNavigate()
   const [asking, setAsking] = useState(false)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   const members: Member[] = workspace?.members ?? []
   const channels = (workspace?.channels ?? []).slice(0, 3)
@@ -488,7 +477,7 @@ function NudgeDialog({ kind, billing, isAdmin, onPay, onPortal, onLater, onClose
 
   return createPortal(
     <div className="modal-back sheet-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal nudge-card" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+      <div ref={dialog} className="modal nudge-card" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
         <button className="icon-btn plans-close" aria-label="Fermer" onClick={onClose}><Icon name="close" size={18} /></button>
         {art}
         <div>

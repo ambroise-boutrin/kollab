@@ -11,6 +11,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import { TextStyle, Color } from '@tiptap/extension-text-style'
 import '@fontsource-variable/newsreader'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDialog } from '../lib/useDialog'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from 'y-protocols/awareness'
@@ -233,14 +234,11 @@ export default function NoteEditor({ note, template, onClose }: { note: Note; te
   }
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && void close()
-    window.addEventListener('keydown', onKey)
     const onLeave = () => {
       if (saveTimer.current && canWrite) void flush()
     }
     window.addEventListener('pagehide', onLeave)
     return () => {
-      window.removeEventListener('keydown', onKey)
       window.removeEventListener('pagehide', onLeave)
     }
   }) // eslint-disable-line react-hooks/exhaustive-deps
@@ -305,8 +303,10 @@ export default function NoteEditor({ note, template, onClose }: { note: Note; te
   }, [ws.notes, kind, note.id])
   const author = ws.members.find((m) => m.id === note.updatedBy)
 
+  const dialog = useDialog<HTMLDivElement>(() => void close())
+
   return createPortal(
-    <div className="note-back" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={dialog} className="note-back" role="dialog" aria-modal="true" aria-label={title}>
       <header className="note-top">
         <button className="icon-btn" aria-label="Fermer" onClick={() => void close()}><Icon name="close" size={20} /></button>
         <span className="note-crumb"><span className="hide-phone">Documents / </span>{NOTE_KINDS[kind].plural}</span>

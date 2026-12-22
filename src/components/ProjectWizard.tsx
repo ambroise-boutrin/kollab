@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useDialog } from '../lib/useDialog'
 import { useGhLinked } from '../lib/useGhLinked'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
@@ -87,11 +88,7 @@ export function ProjectWizard({ onClose, onDone }: { onClose: () => void; onDone
   const step = d.step
   const go = (n: number) => { setError(null); set({ step: Math.min(STEPS, Math.max(1, n)) }) }
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   async function create() {
     const repoUrl = d.repo ? normalizeRepo(d.repo) : null
@@ -162,7 +159,7 @@ export function ProjectWizard({ onClose, onDone }: { onClose: () => void; onDone
 
   return createPortal(
     <div className="wizard-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="wizard" role="dialog" aria-modal="true" aria-label="Nouveau projet">
+      <div ref={dialog} className="wizard" role="dialog" aria-modal="true" aria-label="Nouveau projet">
         <header className="wz-head">
           <div className="wz-bar">
             {step > 1 ? (
@@ -331,7 +328,7 @@ function StepRepo({ d, set, onConnect }: StepProps & { onConnect: () => void }) 
       <div className="wz-branches">
         <b>Noms des branches</b>
         <div>
-          <code style={{ color: 'var(--accent)' }}>feature/…</code>
+          <code style={{ color: 'var(--accent-ink)' }}>feature/…</code>
           <code style={{ color: '#C2413A' }}>fix/…</code>
           <code style={{ color: '#0F7A63' }}>research/…</code>
         </div>

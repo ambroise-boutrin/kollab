@@ -18,6 +18,7 @@ const at = (iso: string) => new Date(`${iso}T00:00:00`)
 const today = () => isoDay(new Date())
 /** Jours entre aujourd'hui et la date (négatif = passée). */
 export const daysUntil = (iso: string) => Math.round((at(iso).getTime() - at(today()).getTime()) / DAY_MS)
+export const isLate = (t: Pick<Task, 'dueOn' | 'status'>) => !!t.dueOn && t.status !== 'done' && daysUntil(t.dueOn) < 0
 
 /** Prochain vendredi (aujourd'hui si on est vendredi). */
 function friday() {
@@ -158,29 +159,26 @@ export function TaskComments({ task, compact = false }: { task: Task; compact?: 
     return () => { alive = false; clearInterval(every); document.removeEventListener('visibilitychange', onShow) }
   }, [backend, task.id])
 
-  // Téléphone : la fiche s'ouvre en haut, sauf depuis une notification (droit sur le commentaire).
+  // La fiche s'ouvre en haut, sauf depuis une notification (droit sur le commentaire).
   // Ensuite elle ne descend que pour montrer ce que je viens d'envoyer.
   const [params] = useSearchParams()
-  const mention = compact ? params.get('mention') : null
+  const mention = params.get('mention')
   const seen = useRef<number | null>(null)
+  const shown = useRef<string | null>(null)
   const [found, setFound] = useState<string | null>(null)
   useEffect(() => {
     if (!list) return
-    if (!compact) {
-      if (list.length) endRef.current?.scrollIntoView({ block: 'nearest' })
-      return
-    }
     const before = seen.current
     seen.current = list.length
-    if (before !== null) {
-      if (list.length > before && list.at(-1)?.authorId === meId) endRef.current?.scrollIntoView({ block: 'nearest' })
-      return
+    const c = mention === shown.current ? undefined : findMention(list, mention)
+    if (c) {
+      shown.current = mention
+      document.getElementById(`com-${c.id}`)?.scrollIntoView({ block: 'center' })
+      setFound(c.id)
+    } else if (before !== null && list.length > before && list.at(-1)?.authorId === meId) {
+      endRef.current?.scrollIntoView({ block: 'nearest' })
     }
-    const c = findMention(list, mention)
-    if (!c) return
-    document.getElementById(`com-${c.id}`)?.scrollIntoView({ block: 'center' })
-    setFound(c.id)
-  }, [list?.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [list, mention, meId])
 
   // Suggestions de mention : le mot en cours commence par @.
   const at = /(^|\s)@([\p{L}-]*)$/u.exec(text)

@@ -8,6 +8,8 @@ export function trackViewport() {
   const root = document.documentElement.style
   let raf = 0
   const set = () => {
+    // Page agrandie au doigt : la zone visible rétrécit sans que le clavier soit ouvert.
+    if (vv.scale > 1.01) return
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(() => {
       root.setProperty('--vv-h', `${vv.height}px`)
@@ -20,11 +22,12 @@ export function trackViewport() {
   set()
 }
 
-/** Pas de zoom à deux doigts dans l'appli (iOS ignore user-scalable=no). */
-export function blockPinchZoom() {
-  const stop = (e: Event) => e.preventDefault()
-  document.addEventListener('gesturestart', stop, { passive: false })
-  document.addEventListener('gesturechange', stop, { passive: false })
-  // Pas d'écouteur « touchmove » bloquant : il ralentissait chaque défilement au doigt.
-  // Le zoom à deux doigts est coupé en CSS (touch-action) et par gesturestart sur iOS.
+/**
+ * Zoomer à deux doigts reste possible partout. Sur iPhone, « maximum-scale=1 » empêche seulement
+ * la page de zoomer toute seule quand on touche un champ : iOS l'ignore pour le geste.
+ */
+export function calmInputZoom() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+  if (ios && meta) meta.content += ', maximum-scale=1'
 }

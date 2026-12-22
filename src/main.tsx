@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { IS_TAURI } from './lib/base'
 import { startUpdates } from './lib/updates'
-import { blockPinchZoom, trackViewport } from './lib/viewport'
+import { calmInputZoom, trackViewport } from './lib/viewport'
 import { applyTheme, loadThemeChoice } from './lib/themes'
 import { captureOffer } from './lib/offerIntent'
 import '@fontsource-variable/inter'
@@ -48,7 +48,7 @@ const ghPopup = new URLSearchParams(search).has('gh-popup')
 
 if (showApp) {
   captureOffer()
-  blockPinchZoom()
+  calmInputZoom()
   applyTheme(loadThemeChoice())
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(loadThemeChoice()))
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDialog } from '../lib/useDialog'
 import { createPortal } from 'react-dom'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
@@ -74,11 +75,7 @@ export function Poker({ onClose }: { onClose: () => void }) {
     return () => r.leave()
   }, [backend, me])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   function pick(t: Task) {
     setTaskId(t.id)
@@ -137,7 +134,7 @@ export function Poker({ onClose }: { onClose: () => void }) {
   const voted = people.filter((m) => votes[m.id] != null).length
 
   return createPortal(
-    <div className="poker-back" role="dialog" aria-modal="true" aria-label="Poker planning">
+    <div ref={dialog} className="poker-back" role="dialog" aria-modal="true" aria-label="Poker planning">
       <header className="poker-top">
         <span className="poker-logo"><Icon name="cards" size={20} /></span>
         <div>

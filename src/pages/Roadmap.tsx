@@ -6,8 +6,8 @@ import { TaskDrawer } from './TaskDrawer'
 
 const DAY_MS = 86_400_000
 const BIG = 8
-const STRIPE: Record<TaskStatus, string> = { todo: '#A3A9BA', doing: '#2F6FD0', review: '#D98A1C', done: '#2E7D4F' }
-const INK: Record<TaskStatus, string> = { todo: '#5B6275', doing: '#2F6FD0', review: '#B06E0F', done: '#2E7D4F' }
+const STRIPE: Record<TaskStatus, string> = { todo: '#A3A9BA', doing: 'var(--doing)', review: 'var(--review)', done: 'var(--ok)' }
+const INK: Record<TaskStatus, string> = { todo: 'var(--muted)', doing: 'var(--doing-ink)', review: 'var(--review-ink)', done: 'var(--ok-ink)' }
 const toDay = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).getTime()
 /** Lundi de la semaine d'une date. */
 const monday = (iso: string) => {

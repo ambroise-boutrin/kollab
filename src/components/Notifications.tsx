@@ -26,7 +26,6 @@ function ago(iso: string) {
 export function usePushOpen() {
   const { notifications, workspace, groups, switchGroup, backend } = useStore()
   const navigate = useNavigate()
-  const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const [wanted, setWanted] = useState<string | null>(() => params.get('notif'))
 
@@ -56,10 +55,10 @@ export function usePushOpen() {
     setWanted(null)
     void (async () => {
       if (n.groupId && n.groupId !== workspace?.group.id && groups.some((g) => g.id === n.groupId)) await switchGroup(n.groupId)
-      const to = phone ? mentionLink(n) : n.link
+      const to = mentionLink(n)
       if (to) navigate(to)
     })()
-  }, [wanted, notifications, workspace, groups, switchGroup, navigate, phone])
+  }, [wanted, notifications, workspace, groups, switchGroup, navigate])
 }
 
 /** Cloche avec le nombre de notifications non lues (attribution, mention, invitation, arrivée). */
@@ -80,7 +79,7 @@ export function NotificationBell() {
     if (n.kind === 'invited') return
     if (n.groupId && n.groupId !== workspace?.group.id && groups.some((g) => g.id === n.groupId)) await switchGroup(n.groupId)
     if (n.kind === 'upgrade') return openPlans()
-    const to = phone ? mentionLink(n) : n.link
+    const to = mentionLink(n)
     if (to) navigate(to)
   }
 
@@ -139,7 +138,7 @@ export function NotificationBell() {
                   {actor(n) ? <Avatar member={actor(n)} size={30} /> : <span className="notif-icon"><Icon name={n.kind === 'invited' ? 'group' : n.kind === 'mention' ? 'chat' : n.kind === 'upgrade' ? 'sparkle' : 'board'} size={16} /></span>}
                   <span className="pop-grow">
                     <strong>{n.title}</strong>
-                    <span className="muted">{phone ? plainText(n.body) : n.body}</span>
+                    <span className="muted">{plainText(n.body)}</span>
                   </span>
                   <small className="muted">{ago(n.createdAt)}</small>
                 </button>

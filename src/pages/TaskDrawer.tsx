@@ -8,6 +8,8 @@ import { Modal, usePhone } from '../components/Modal'
 import { useToast } from '../components/Toast'
 import { sayCreated } from '../lib/newTask'
 import { useStore, useWorkspace } from '../lib/store'
+import { keepTaskDraft, readTaskDraft } from '../lib/taskDraft'
+import { useDialog } from '../lib/useDialog'
 import { KINDS, STATUSES, type Task, type TaskKind, type TaskStatus } from '../lib/types'
 
 /** Charge d'un membre = points des tâches non terminées qui lui sont attribuées. */
@@ -19,16 +21,19 @@ const POINTS = [1, 2, 3, 5, 8, 13, 21]
 
 /**
  * Fenêtre de tâche, au centre de l'écran.
- * `isNew` : rien n'est enregistré avant « Créer la tâche » (fermer = abandonner).
+ * `isNew` : rien n'est créé avant « Créer la tâche ». Sur ordinateur, fermer garde le brouillon ;
+ * seul « Annuler » l'efface.
  */
 export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClose: () => void; isNew?: boolean }) {
-  const { members, tasks, sprints } = useWorkspace()
+  const { group, members, tasks, sprints } = useWorkspace()
   const { saveTask, createTask, deleteTask, backend, online, reload } = useStore()
   const toast = useToast()
-  const [draft, setDraft] = useState(task)
+  const phone = usePhone()
+  const drafts = isNew && !phone
+  const [resumed, setResumed] = useState(() => (drafts ? readTaskDraft(group.id) : null))
+  const [draft, setDraft] = useState(() => (resumed ? { ...resumed, status: task.status } : task))
   const openSprints = sprints.filter((sp) => sp.status !== 'done' || sp.id === draft.sprintId)
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const phone = usePhone()
 
   // Si quelqu'un d'autre modifie la tâche pendant qu'elle est ouverte.
   useEffect(() => {
@@ -36,10 +41,19 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
   }, [task, isNew])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+    if (drafts) keepTaskDraft(group.id, draft)
+  }, [drafts, draft, group.id])
+
+  // Clic à côté, Échap ou croix : la fenêtre se ferme, ce qui est écrit reste.
+  function leave() {
+    if (drafts && (draft.title.trim() || draft.description.trim())) toast('Brouillon gardé. Il revient avec « Nouvelle tâche ».')
+    onClose()
+  }
+  function discard() {
+    if (drafts) keepTaskDraft(group.id, null)
+    onClose()
+  }
+  const dialog = useDialog<HTMLDivElement>(leave)
 
   // Le texte s'enregistre tout seul pendant la frappe : rien n'est perdu si l'app se ferme.
   useEffect(() => {
@@ -83,7 +97,7 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
       void backend.notifyDiscord({ type: 'task_assigned', taskTitle: title, assignee: name })
     }
     toast('Tâche créée')
-    onClose()
+    discard()
     if (phone) sayCreated(made.id)
   }
 
@@ -97,14 +111,14 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
 
   if (phone) {
     return createPortal(
-      <PhoneTask draft={draft} setDraft={setDraft} commit={commit} isNew={isNew} onClose={onClose} onCreate={() => void create()} onRemove={() => void remove()} toggleAssignee={toggleAssignee} linkPr={linkPr} titleRef={titleRef} />,
+      <PhoneTask draft={draft} setDraft={setDraft} commit={commit} isNew={isNew} dialog={dialog} onClose={onClose} onCreate={() => void create()} onRemove={() => void remove()} toggleAssignee={toggleAssignee} linkPr={linkPr} titleRef={titleRef} />,
       document.body,
     )
   }
 
   return createPortal(
-    <div className="modal-back task-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal task-modal" role="dialog" aria-modal="true" aria-label={isNew ? 'Nouvelle tâche' : `Tâche : ${draft.title}`}>
+    <div className="modal-back task-back" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
+      <div ref={dialog} className="modal task-modal" role="dialog" aria-modal="true" aria-label={isNew ? 'Nouvelle tâche' : `Tâche : ${draft.title}`}>
         <div className="task-modal-top">
           <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>{isNew ? 'Nouvelle tâche' : 'Tâche'}</span>
           {!isNew && (
@@ -112,10 +126,17 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
               <Icon name="trash" size={18} />
             </button>
           )}
-          <button className="icon-btn" style={isNew ? { marginLeft: 'auto' } : undefined} aria-label="Fermer" onClick={onClose}>
+          <button className="icon-btn" style={isNew ? { marginLeft: 'auto' } : undefined} aria-label="Fermer" onClick={leave}>
             <Icon name="close" size={18} />
           </button>
         </div>
+
+        {resumed && (
+          <p className="task-resumed" role="status">
+            Ton brouillon est de retour.
+            <button type="button" onClick={() => { setResumed(null); setDraft(task); titleRef.current?.focus() }}>Repartir de zéro</button>
+          </p>
+        )}
 
         <textarea
           ref={titleRef}
@@ -232,7 +253,7 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
 
         {isNew && (
           <div className="task-modal-foot">
-            <button className="btn soft" onClick={onClose}>Annuler</button>
+            <button className="btn soft" onClick={discard}>Annuler</button>
             <button className="btn" onClick={() => void create()}>Créer la tâche</button>
           </div>
         )}
@@ -243,7 +264,7 @@ export function TaskDrawer({ task, onClose, isNew = false }: { task: Task; onClo
 }
 
 const KIND_COLOR: Record<TaskKind, string> = { feature: 'var(--accent)', bug: '#C2413A', research: 'var(--ok)' }
-const STATUS_COLOR: Record<TaskStatus, string> = { todo: '#5B6275', doing: '#2F6FD0', review: '#D98A1C', done: 'var(--ok)' }
+const STATUS_COLOR: Record<TaskStatus, string> = { todo: '#5B6275', doing: 'var(--doing)', review: 'var(--review-fill)', done: 'var(--ok)' }
 const NEXT: Record<TaskStatus, { to: TaskStatus; label: string }> = {
   todo: { to: 'doing', label: 'Commencer' },
   doing: { to: 'review', label: 'Envoyer en revue' },
@@ -252,11 +273,12 @@ const NEXT: Record<TaskStatus, { to: TaskStatus; label: string }> = {
 }
 
 /** Fiche tâche sur téléphone, plein écran : statut en bandeau, points en barres, personnes en grand, action principale en bas. */
-function PhoneTask({ draft, setDraft, commit, isNew, onClose, onCreate, onRemove, toggleAssignee, linkPr, titleRef }: {
+function PhoneTask({ draft, setDraft, commit, isNew, dialog, onClose, onCreate, onRemove, toggleAssignee, linkPr, titleRef }: {
   draft: Task
   setDraft: (t: Task) => void
   commit: (t: Task) => void
   isNew: boolean
+  dialog: RefObject<HTMLDivElement | null>
   onClose: () => void
   onCreate: () => void
   onRemove: () => void
@@ -281,7 +303,7 @@ function PhoneTask({ draft, setDraft, commit, isNew, onClose, onCreate, onRemove
   }, [draft.title, titleRef])
 
   return (
-    <div className="pt-screen" role="dialog" aria-modal="true" aria-label={isNew ? 'Nouvelle tâche' : `Tâche : ${draft.title}`}>
+    <div ref={dialog} className="pt-screen" role="dialog" aria-modal="true" aria-label={isNew ? 'Nouvelle tâche' : `Tâche : ${draft.title}`}>
       <header className="pt-head">
         <button className="wz-text-btn accent" onClick={onClose}>{isNew ? 'Annuler' : 'Fermer'}</button>
         <span>{isNew ? 'Nouvelle tâche' : 'Tâche'}</span>

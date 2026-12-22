@@ -3,10 +3,10 @@ import type { DocumentItem, Folder, FolderColor, Note } from './types'
 /** Couleurs des dossiers : aplats francs, lisibles avec du texte blanc. */
 export const FOLDER_COLORS: Record<FolderColor, { hex: string; label: string }> = {
   indigo: { hex: '#5546E0', label: 'Indigo' },
-  corail: { hex: '#E0583F', label: 'Corail' },
+  corail: { hex: '#CB4830', label: 'Corail' },
   bleu: { hex: '#2F6FD0', label: 'Bleu' },
   vert: { hex: '#2E7D4F', label: 'Vert' },
-  jaune: { hex: '#C99410', label: 'Jaune' },
+  jaune: { hex: '#946800', label: 'Jaune' },
   rose: { hex: '#C2417A', label: 'Rose' },
   violet: { hex: '#8250DF', label: 'Violet' },
   gris: { hex: '#5D6275', label: 'Gris' },

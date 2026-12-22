@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type FormEvent } from 'react'
 import { useGhLinked } from '../lib/useGhLinked'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FileDiff } from '../components/Diff'
 import { Icon } from '../components/Icon'
 import { Markdown } from '../components/Markdown'
 import { prState } from '../components/PrLink'
 import { useToast } from '../components/Toast'
-import { Modal } from '../components/Modal'
+import { Modal, usePhone } from '../components/Modal'
 import { PromptDialog } from '../components/PromptDialog'
 import {
   annotations, checkRuns, deleteBranch, getPull, ghToken, issueComments, listPulls, listReviews, mergePull, postComment, projectRepo, pullFiles,
@@ -47,7 +47,12 @@ export function Reviews() {
   const [state, setState] = useState<'open' | 'closed'>('open')
   const pulls = useAsync(repo ? () => listPulls(repo, state) : null, [repo?.owner, repo?.repo, state, linked], LIVE)
   const wanted = Number(params.get('pr')) || null
-  const selected = wanted || pulls.data?.[0]?.number || null
+  // Téléphone : la liste d'abord, puis la PR sur tout l'écran avec un retour. Ordinateur : les deux côte à côte.
+  const phone = usePhone()
+  const navigate = useNavigate()
+  const fromList = !!(useLocation().state as { fromList?: boolean } | null)?.fromList
+  const selected = wanted || (phone ? null : pulls.data?.[0]?.number) || null
+  useLayoutEffect(() => { if (phone && wanted) window.scrollTo(0, 0) }, [phone, wanted])
   const inList = pulls.data?.find((p) => p.number === selected) ?? null
   // Lien vers une PR fusionnée ou fermée (depuis une tâche) : on la charge à part, et on montre l'onglet Fermées.
   const single = useAsync(repo && wanted && pulls.data && !inList ? () => getPull(repo, wanted) : null, [repo?.owner, repo?.repo, wanted, !!pulls.data, !!inList])
@@ -69,6 +74,20 @@ export function Reviews() {
       <div className="page settings">
         <h1>Revues</h1>
         <div className="card"><p className="hint">Aucun dépôt relié. <Link to="/projet#github">Relier un dépôt GitHub</Link></p></div>
+      </div>
+    )
+  }
+
+  if (phone && wanted) {
+    return (
+      <div className="page reviews one">
+        <button className="reviews-back" onClick={() => (fromList ? navigate(-1) : setParams({}, { replace: true }))}><Icon name="chevron" size={18} /> Toutes les PR</button>
+        {pr ? <PrDetail key={pr.number} repo={repo} pr={pr} onReload={pulls.reload} /> : pulls.error || single.error ? (
+          <div className="card reviews-empty">
+            <strong>PR indisponible pour le moment</strong>
+            <span className="muted">Réessaie dans un instant.</span>
+          </div>
+        ) : <div className="card pr-wait" aria-hidden="true"><i /><i /><i /><i /></div>}
       </div>
     )
   }
@@ -102,7 +121,7 @@ export function Reviews() {
               const linked = ws.tasks.find((t) => t.prUrl === p.url)
               return (
                 <li key={p.number}>
-                  <button className={p.number === selected ? 'active' : undefined} onClick={() => setParams({ pr: String(p.number) })}>
+                  <button className={p.number === selected ? 'active' : undefined} onClick={() => setParams({ pr: String(p.number) }, { state: { fromList: true } })}>
                     <span className="pr-nav-top"><span className={`pr-state ${st.cls}`}>{st.label}</span><small>#{p.number} · {ago(p.updatedAt)}</small></span>
                     <span className="pr-nav-title">{p.title}</span>
                     <small>{p.author}{linked ? ` · tâche « ${linked.title} »` : ''}</small>
@@ -112,7 +131,7 @@ export function Reviews() {
             })}
           </ul>
         </aside>
-        {pr ? <PrDetail key={pr.number} repo={repo} pr={pr} onReload={pulls.reload} /> : (pulls.loading || single.loading) && !pulls.error ? (
+        {phone ? null : pr ? <PrDetail key={pr.number} repo={repo} pr={pr} onReload={pulls.reload} /> : (pulls.loading || single.loading) && !pulls.error ? (
           <div className="card pr-wait" aria-hidden="true"><i /><i /><i /><i /></div>
         ) : (
           <div className="card reviews-empty">
@@ -316,7 +335,7 @@ function PrDetail({ repo, pr, onReload }: { repo: Repo; pr: Pull; onReload: () =
                 <span className="file-name">{f.filename}</span>
                 <span className="add-n">+{f.additions}</span> <span className="del-n">−{f.deletions}</span>
               </summary>
-              <FileDiff patch={f.patch} comments={(rc.data ?? []).filter((c) => c.path === f.filename)} />
+              <FileDiff name={f.filename} patch={f.patch} comments={(rc.data ?? []).filter((c) => c.path === f.filename)} />
             </details>
           ))}
         </div>

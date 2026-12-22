@@ -141,7 +141,8 @@ export function Planning() {
   return (
     <div className="page pl-page">
       <div className="pl-head">
-        <h1>{title}</h1>
+        <h1>{phone ? 'Planning' : title}</h1>
+        {phone && <h2 className="pl-month">{title}</h2>}
         <span className="pl-arrows">
           <button className="icon-btn" aria-label="Précédent" onClick={() => move(-1)}><Icon name="chevron" size={18} /></button>
           <button className="icon-btn" aria-label="Suivant" onClick={() => move(1)}><Icon name="chevron" size={18} /></button>
@@ -151,7 +152,6 @@ export function Planning() {
         {!phone && <div className="pl-seg" role="radiogroup" aria-label="Vue">
           <button role="radio" aria-checked={view === 'mois'} onClick={() => setView('mois')}>Mois</button>
           <button role="radio" aria-checked={view === 'semaine'} onClick={() => setView('semaine')}>Semaine</button>
-          <button role="radio" aria-checked={false} onClick={() => navigate('/feuille-de-route')}>Frise</button>
         </div>}
         <button className="btn small" onClick={() => setDialog(true)}>{phone ? 'Agendas' : 'Relier un agenda'}</button>
       </div>

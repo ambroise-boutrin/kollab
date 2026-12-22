@@ -638,6 +638,26 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.33': {
+    title: 'Clearer, and safer to use',
+    items: [
+      'Desktop: a task you started is no longer lost when you close the window',
+      'Desktop: dropping a card in Done can be undone, and Discord waits',
+      'Tiles on Home open the board already filtered',
+      'Phone: a PR opens full screen, and the app stays readable in landscape',
+      'One color per status, and easier-to-read text, especially in dark mode',
+      'Everything works from the keyboard: Enter opens a card, Space moves it',
+    ],
+  },
+  '0.6.32': {
+    title: 'Four fixes on desktop',
+    items: [
+      '“Finish” from Home tells you, and can be undone',
+      'A notification opens the message itself, highlighted',
+      'A linked task reads as plain text in notifications',
+      'A task with comments opens at the top, not halfway down',
+    ],
+  },
   '0.6.31': {
     title: 'Fewer taps on phone',
     items: [
