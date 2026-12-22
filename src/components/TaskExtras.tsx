@@ -18,6 +18,7 @@ const at = (iso: string) => new Date(`${iso}T00:00:00`)
 const today = () => isoDay(new Date())
 /** Jours entre aujourd'hui et la date (négatif = passée). */
 export const daysUntil = (iso: string) => Math.round((at(iso).getTime() - at(today()).getTime()) / DAY_MS)
+export const isLate = (t: Pick<Task, 'dueOn' | 'status'>) => !!t.dueOn && t.status !== 'done' && daysUntil(t.dueOn) < 0
 
 /** Prochain vendredi (aujourd'hui si on est vendredi). */
 function friday() {

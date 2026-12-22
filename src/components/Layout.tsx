@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { boardProgress } from '../lib/sprints'
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
@@ -25,10 +25,11 @@ import { CallProvider } from '../lib/calls'
 import { CallButtons, CallLayer } from './Call'
 import { PresenceDot, PresenceFlyout } from './Presence'
 import { StatusSheet, untilLabel } from './StatusSheet'
-import { ChatBubble, Dock, DockToggle } from './Dock'
+import { Dock, DockToggle, useRail, useUnreadChat } from './Dock'
 import { OfflineBar } from './OfflineBar'
 import { BillingProvider, nudge, openPlans, useBilling } from './Plans'
 import { usePlatformAdmin } from '../pages/Admin'
+import { useDialog } from '../lib/useDialog'
 
 const NAV: { to: string; label: string; icon: IconName; more?: boolean }[] = [
   { to: '/', label: 'Accueil', icon: 'home' },
@@ -48,6 +49,17 @@ const TABS = ['/', '/tableau', '/chat'].map((to) => NAV.find((n) => n.to === to)
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
 const ROLE_LABEL = { admin: 'Admin', member: 'Membre', guest: 'Invité' } as const
+
+/** Écran « Tes projets », avec le clavier d'une fenêtre. */
+function ProjectsScreen({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const dialog = useDialog<HTMLDivElement>(onClose)
+  return createPortal(
+    <div className="wizard-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={dialog} className="wizard projects-screen" role="dialog" aria-modal="true" aria-labelledby="projects-title">{children}</div>
+    </div>,
+    document.body,
+  )
+}
 
 /** En haut à gauche : le projet ouvert ; un clic montre tous les projets en grand. */
 function ProjectSwitcher({ onNew, compact = false }: { onNew: (mode: 'create' | 'join') => void; compact?: boolean }) {
@@ -73,9 +85,8 @@ function ProjectSwitcher({ onNew, compact = false }: { onNew: (mode: 'create' | 
         </span>
         <Icon name="chevron" size={16} />
       </button>
-      {open && createPortal(
-        <div className="wizard-back" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="wizard projects-screen" role="dialog" aria-modal="true" aria-labelledby="projects-title">
+      {open && (
+        <ProjectsScreen onClose={() => setOpen(false)}>
             <header className="pj-head">
               <button className="wz-text-btn accent" onClick={() => setOpen(false)}>Fermer</button>
             </header>
@@ -88,9 +99,9 @@ function ProjectSwitcher({ onNew, compact = false }: { onNew: (mode: 'create' | 
                   <span className="pj-open">Ouvert</span>
                 </span>
                 <span className="pj-stats">
-                  <span><b style={{ color: '#2F6FD0' }}>{openTasks}</b>tâche{openTasks > 1 ? 's' : ''} ouverte{openTasks > 1 ? 's' : ''}</span>
-                  <span><b style={{ color: 'var(--ok)' }}>{pct} %</b>{progress.scope}</span>
-                  <span><b style={{ color: '#C2413A' }}>{unread}</b>non lu{unread > 1 ? 's' : ''}</span>
+                  <span><b style={{ color: 'var(--doing-ink)' }}>{openTasks}</b>tâche{openTasks > 1 ? 's' : ''} ouverte{openTasks > 1 ? 's' : ''}</span>
+                  <span><b style={{ color: 'var(--ok-ink)' }}>{pct} %</b>{progress.scope}</span>
+                  <span><b style={{ color: 'var(--danger-ink)' }}>{unread}</b>non lu{unread > 1 ? 's' : ''}</span>
                 </span>
               </button>
               <div className="pj-grid">
@@ -112,9 +123,7 @@ function ProjectSwitcher({ onNew, compact = false }: { onNew: (mode: 'create' | 
               </div>
               <button className="link-btn pj-settings hide-phone" onClick={() => { setOpen(false); navigate('/projet') }}>Réglages de {g.name}</button>
             </div>
-          </div>
-        </div>,
-        document.body,
+        </ProjectsScreen>
       )}
     </div>
   )
@@ -274,13 +283,13 @@ export function Layout() {
   }, [])
   const openNew = useCallback(() => setCreating('create'), [])
   const { pathname } = useLocation()
-  const onHome = pathname === '/'
   const canWrite = !!workspace && workspace.members.find((m) => m.id === (user?.id ?? 'me'))?.role !== 'guest'
-  // Téléphone : une page s'ouvre en haut, pas là où la précédente était défilée. Le retour garde sa place.
-  const phone = usePhone()
+  const unread = useUnreadChat()
+  const rail = useRail()
+  // Une page s'ouvre en haut, pas là où la précédente était défilée. Le retour garde sa place.
   const back = useNavigationType() === 'POP'
   useLayoutEffect(() => {
-    if (phone && !back) window.scrollTo(0, 0)
+    if (!back) window.scrollTo(0, 0)
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const platformAdmin = usePlatformAdmin()
   const myOpen = workspace?.tasks.filter((t) => t.assigneeIds.includes(user?.id ?? 'me') && t.status !== 'done').length ?? 0
@@ -288,27 +297,28 @@ export function Layout() {
   return (
     <CallProvider>
     <BillingProvider>
-    <div className="shell">
+    <div className={rail ? 'shell rail' : 'shell'}>
       <nav className="sidebar" aria-label="Navigation principale">
-        <div className="brand"><LogoMark size={24} /> Kollab</div>
+        <div className="brand"><LogoMark size={24} /> <span>Kollab</span></div>
         <ProjectSwitcher onNew={setCreating} />
-        <button className="nav-search" onClick={openSearch}>
+        <button className="nav-search" title="Rechercher" onClick={openSearch}>
           <Icon name="search" size={18} />
-          Rechercher
+          <span>Rechercher</span>
           <kbd>{IS_MAC ? '⌘' : 'Ctrl'} K</kbd>
         </button>
         <div className="nav-list" data-tour="nav">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} title={n.label} className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
               <Icon name={n.icon} size={18} />
-              {n.label}
+              <span>{n.label}</span>
+              {n.to === '/chat' && unread > 0 && <span className="badge" aria-label={`${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}`}>{unread > 9 ? '9+' : unread}</span>}
               {n.to === '/tableau' && myOpen > 0 && <span className="badge" aria-label={`${myOpen} tâches pour toi`}>{myOpen}</span>}
             </NavLink>
           ))}
           {platformAdmin && (
-            <NavLink to="/admin" className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
+            <NavLink to="/admin" title="Admin" className={({ isActive }) => `nav${isActive ? ' active' : ''}`}>
               <Icon name="shield" size={18} />
-              Admin
+              <span>Admin</span>
             </NavLink>
           )}
         </div>
@@ -318,14 +328,14 @@ export function Layout() {
       </nav>
 
       <main className="main">
-        <header className={onHome ? 'topbar on-home' : 'topbar'}>
+        <header className="topbar">
           <div className="topbar-mobile">
             <span className="topbar-logo" aria-hidden="true"><LogoMark size={28} /></span>
             <ProjectSwitcher onNew={setCreating} compact />
           </div>
           <MembersStack />
           <button className="icon-btn topbar-search" aria-label="Rechercher" onClick={openSearch}><Icon name="search" size={20} /></button>
-          <DockToggle />
+          <DockToggle unread={unread} />
           <NotificationBell />
           <div className="topbar-mobile">
             <ProfileMenu compact />
@@ -345,7 +355,6 @@ export function Layout() {
         <Outlet />
       </main>
       <Dock />
-      <ChatBubble />
       <CommandPalette />
       <CallLayer />
 

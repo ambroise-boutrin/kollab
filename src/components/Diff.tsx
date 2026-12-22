@@ -46,20 +46,20 @@ export function parsePatch(patch: string): Line[] {
 }
 
 /** Un fichier de la PR : diff coloré, numéros de ligne, commentaires de revue sous leur ligne. */
-export function FileDiff({ patch, comments }: { patch?: string; comments: ReviewComment[] }) {
+export function FileDiff({ name, patch, comments }: { name: string; patch?: string; comments: ReviewComment[] }) {
   if (!patch) return <p className="hint diff-empty">Pas de diff affichable (fichier binaire ou trop gros).</p>
   const lines = parsePatch(patch)
   const at = (l: Line) =>
     comments.filter((c) => (c.side === 'LEFT' ? l.oldNo != null && (c.line ?? c.original_line) === l.oldNo : l.newNo != null && (c.line ?? c.original_line) === l.newNo))
   return (
-    <div className="diff" role="table">
+    <div className="diff" role="region" aria-label={`Code de ${name}`} tabIndex={0}>
       {lines.map((l, i) => {
         const here = l.kind === 'hunk' ? [] : at(l)
         return (
           <Fragment key={i}>
-            <div className={`dl ${l.kind}`} role="row">
-              <span className="no">{l.oldNo ?? ''}</span>
-              <span className="no">{l.newNo ?? ''}</span>
+            <div className={`dl ${l.kind}`}>
+              <span className="no old">{l.oldNo ?? ''}</span>
+              <span className="no new">{l.newNo ?? ''}</span>
               <span className="sign">{l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ''}</span>
               <code>{l.kind === 'hunk' ? l.text : highlight(l.text)}</code>
             </div>

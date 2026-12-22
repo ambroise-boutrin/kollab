@@ -121,7 +121,7 @@ export function Sprints() {
             )}
           </div>
           {backlog.length === 0 ? (
-            <p className="hint">Le backlog est vide : toutes les tâches sont planifiées.</p>
+            <p className="hint">{ws.tasks.length ? 'Le backlog est vide : toutes les tâches sont planifiées.' : 'Aucune tâche pour le moment. Celles que tu crées sans sprint arrivent ici.'}</p>
           ) : (
             <ul className="backlog-list">
               {backlog.map((t) => (
@@ -247,7 +247,7 @@ function ActiveSprint({ sprint, cap, canWrite, onClose, onEdit, onOpen }: { spri
           <div><b>{donePts}/{total}</b><span>points faits</span></div>
           <div><b>{tasks.filter((t) => t.status === 'done').length}/{tasks.length}</b><span>tâches</span></div>
         </div>
-        <div className="sprint-progress" aria-label={`${pct} % terminé`}><i style={{ width: `${pct}%` }} /></div>
+        <div className="sprint-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${pct} % terminé`}><i style={{ width: `${pct}%` }} /></div>
         {cap != null && total > cap && <p className="sprint-over">{total} pts prévus, l'équipe en livre {cap} d'habitude. Retire des tâches ou garde-les en bonus.</p>}
         <div className="sprint-hero-foot">
           <span>{shortDate(sprint.startsOn)} → {shortDate(sprint.endsOn)}</span>

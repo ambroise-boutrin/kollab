@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar, AvatarGroup } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { ImportDialog } from '../components/ImportDialog'
-import { DueBadge, PrChip, daysUntil } from '../components/TaskExtras'
+import { DueBadge, PrChip, isLate } from '../components/TaskExtras'
 import { TASK_CREATED, askNewTask } from '../lib/newTask'
 import { usePrState } from '../lib/prState'
 import { activeSprint, boardTasks, daysLeft, shortDate } from '../lib/sprints'
@@ -13,7 +13,6 @@ import { useAdvance } from '../lib/useAdvance'
 import { TaskDrawer } from './TaskDrawer'
 
 const NEXT_LABEL: Record<TaskStatus, string> = { todo: 'Commencer', doing: 'Envoyer en revue', review: 'Terminer', done: '' }
-const isLate = (t: Task) => !!t.dueOn && t.status !== 'done' && daysUntil(t.dueOn) < 0
 const calm = () => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
 
 /** Une tâche de la liste : la ligne ouvre la fiche, le bouton de droite la fait avancer d'une étape. */

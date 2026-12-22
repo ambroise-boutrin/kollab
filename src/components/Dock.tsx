@@ -35,37 +35,46 @@ function useDock() {
   return [s, (next: DockState) => save(next)] as const
 }
 
-/** Bouton de la barre du haut : ouvre le chat à côté de la page. */
-export function DockToggle() {
-  const [s, set] = useDock()
+/** Menu réduit aux icônes : sur un écran étroit, ou quand le chat à côté prend sa place. */
+export function useRail() {
+  const [s] = useDock()
   const { pathname } = useLocation()
-  if (pathname.startsWith('/chat')) return null
-  return (
-    <button className={`icon-btn dock-toggle${s.open ? ' on' : ''}`} aria-pressed={s.open} aria-label={s.open ? 'Fermer le chat à côté' : 'Ouvrir le chat à côté'} title="Chat à côté" onClick={() => set({ ...s, open: !s.open })}>
-      <Icon name="panel" size={20} />
-    </button>
-  )
+  const [w, setW] = useState(() => window.innerWidth)
+  useEffect(() => {
+    const on = () => setW(window.innerWidth)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w <= 1100 || (w <= 1500 && s.open && !pathname.startsWith('/chat'))
 }
 
-/** Bulle flottante en bas à droite : ouvre le chat à côté, avec les messages arrivés depuis. */
-export function ChatBubble() {
-  const [s, set] = useDock()
+/** Messages arrivés pendant que le chat est fermé. */
+export function useUnreadChat() {
+  const [s] = useDock()
   const { pathname } = useLocation()
   const { incoming, user } = useStore()
   const [unread, setUnread] = useState(0)
   const seen = useRef<string | null>(null)
-  const hidden = s.open || pathname.startsWith('/chat')
+  const reading = s.open || pathname.startsWith('/chat')
   useEffect(() => {
     if (!incoming || incoming.id === seen.current) return
     seen.current = incoming.id
-    if (!hidden && incoming.authorId !== user?.id) setUnread((n) => n + 1)
-  }, [incoming, hidden, user?.id])
-  useEffect(() => { if (hidden) setUnread(0) }, [hidden])
-  if (hidden) return null
+    if (!reading && incoming.authorId !== user?.id) setUnread((n) => n + 1)
+  }, [incoming, reading, user?.id])
+  useEffect(() => { if (reading) setUnread(0) }, [reading])
+  return unread
+}
+
+/** Bouton de la barre du haut : ouvre le chat à côté de la page, avec le nombre de messages arrivés depuis. */
+export function DockToggle({ unread }: { unread: number }) {
+  const [s, set] = useDock()
+  const { pathname } = useLocation()
+  if (pathname.startsWith('/chat')) return null
+  const news = unread ? `, ${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''}` : ''
   return (
-    <button className="chat-bubble hide-phone" aria-label={unread ? `Ouvrir le chat, ${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''}` : 'Ouvrir le chat'} title="Chat" onClick={() => set({ ...s, open: true })}>
-      <Icon name="chat" size={26} />
-      {unread > 0 && <span className="chat-bubble-n">{unread > 9 ? '9+' : unread}</span>}
+    <button className={`icon-btn dock-toggle${s.open ? ' on' : ''}`} aria-pressed={s.open} aria-label={s.open ? 'Fermer le chat à côté' : `Ouvrir le chat à côté${news}`} title="Chat à côté" onClick={() => set({ ...s, open: !s.open })}>
+      <Icon name="panel" size={20} />
+      {unread > 0 && <span className="notif-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
     </button>
   )
 }

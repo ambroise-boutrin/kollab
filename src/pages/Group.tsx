@@ -10,7 +10,7 @@ import { PRESENCE, liveStatus, presenceOf, ROLES, TEAM_TITLES, type EmailInvite,
 
 export const openInvite = () => window.dispatchEvent(new Event('kollab:invite'))
 
-const ROLE_COLOR: Record<Role, string> = { admin: '#D98A1C', member: 'var(--accent)', guest: '#2F6FD0' }
+const ROLE_COLOR: Record<Role, string> = { admin: '#9B3FB8', member: 'var(--accent)', guest: '#2F6FD0' }
 
 /** L'équipe du projet : une carte par personne, sa charge, son rôle ; inviter en un clic. */
 export function Group() {
@@ -147,11 +147,12 @@ export function Group() {
                 </div>
               )}
               <div className="member-stats">
-                <span><b>{open.length}</b> à faire</span>
+                <span><b>{open.length}</b> ouverte{open.length > 1 ? 's' : ''}</span>
                 <span><b>{doing.length}</b> en cours</span>
-                <span><b>{done}</b> finies</span>
+                <span><b>{done}</b> finie{done > 1 ? 's' : ''}</span>
               </div>
-              <div className="member-load" title={`${pts} points en cours`}>
+              <span className="member-load-label">Charge · {pts} point{pts > 1 ? 's' : ''}{pts >= 13 ? ', élevée' : ''}</span>
+              <div className="member-load" aria-hidden="true">
                 <span style={{ width: `${Math.min(100, (pts / 21) * 100)}%`, background: pts >= 13 ? 'var(--danger)' : 'var(--ok)' }} />
               </div>
               {doing[0] && <p className="member-now"><Icon name="play" size={12} /> {doing[0].title}</p>}
@@ -183,14 +184,6 @@ export function Group() {
             </article>
           )
         })}
-
-        {isAdmin && (
-          <button className="member-card invite-card" onClick={openInvite}>
-            <span className="invite-plus"><Icon name="plus" size={26} /></span>
-            <strong>Inviter quelqu'un</strong>
-            <span>Lien à partager ou email</span>
-          </button>
-        )}
       </div>
 
       {proposing && me && (

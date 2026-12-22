@@ -12,6 +12,7 @@ import type { DocumentItem, Folder, FolderColor, Note, NoteKind } from '../lib/t
 import { FOLDER_COLORS, FOLDER_COLOR_ORDER, folderTree } from '../lib/folders'
 import { NOTE_KINDS, NOTE_KIND_ORDER } from '../lib/noteKinds'
 import { templateTitle } from '../lib/noteTemplates'
+import { useDialog } from '../lib/useDialog'
 
 // L'éditeur (TipTap + Yjs) n'est chargé qu'à l'ouverture d'un document.
 const NoteEditor = lazy(() => import('./NoteEditor'))
@@ -84,6 +85,7 @@ export function Documents() {
   const billing = useBilling()
   const [filter, setFilter] = useState<'all' | Kind>('all')
   const [type, setType] = useState<'all' | 'files' | NoteKind>('all')
+  const [adding, setAdding] = useState(false)
   const [creating, setCreating] = useState(false)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string | null>(null)
@@ -297,6 +299,12 @@ export function Documents() {
       }
     : {}
 
+  const addings = [
+    { icon: 'doc', label: 'Nouveau document', hint: 'Compte rendu, daily, spec, rétro…', run: () => setCreating(true) },
+    { icon: 'upload', label: 'Ajouter un fichier', hint: 'Depuis ton téléphone', run: () => input.current?.click() },
+    ...(hasFolders ? [{ icon: 'folder', label: folder ? 'Nouveau sous-dossier' : 'Nouveau dossier', hint: 'Nom et couleur', run: () => setFolderDialog({ parentId: scope }) } as const] : []),
+  ] as const
+
   return (
     <div className={`page docs-page${dragging ? ' is-dragging' : ''}`} {...dragProps}>
       {folder && (
@@ -333,7 +341,10 @@ export function Documents() {
                 <button className="btn soft icon-only" aria-label="Mettre le dossier à la corbeille" title="Mettre le dossier à la corbeille" onClick={() => void removeFolder(folder)}><Icon name="trash" size={18} /></button>
               </>
             )}
-            {!folder && hasFolders && !phone && (
+            {phone ? (
+              <button className="btn" aria-haspopup="dialog" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Ajouter</button>
+            ) : (<>
+            {!folder && hasFolders && (
               <button className="btn soft" onClick={() => setFolderDialog({ parentId: null })}>
                 <Icon name="folder" size={18} /> Nouveau dossier
               </button>
@@ -344,21 +355,35 @@ export function Documents() {
             <button className="btn" onClick={() => setCreating(true)}>
               <Icon name="plus" size={18} /> Nouveau document
             </button>
+            </>)}
           </div>
         )}
         <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload(e.target.files); e.target.value = '' }} />
       </div>
 
-      {hasFolders && (subFolders.length > 0 || (canWrite && !q)) && (
+      {adding && (
+        <Modal title="Ajouter" onClose={() => setAdding(false)}>
+          <div className="wz-list">
+            {addings.map((a) => (
+              <button key={a.label} className="wz-row slim docs-adding" onClick={() => { setAdding(false); a.run() }}>
+                <Icon name={a.icon} size={20} />
+                <span className="wz-row-text"><b>{a.label}</b><span>{a.hint}</span></span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+
+      {hasFolders && (subFolders.length > 0 || (canWrite && !q && !!folder && !phone)) && (
         <section className="notes-section">
           {!folder && <h2 className="docs-sec">Dossiers</h2>}
           <div className="fd-grid">
             {subFolders.map((f) => (
               <FolderTile key={f.id} folder={f} count={countIn(f.id)} subs={tree.childrenOf(f.id).length} drop={dropOn === f.id} onOpen={() => setFolder(f.id)} {...dropTarget(f.id)} />
             ))}
-            {canWrite && !q && (
+            {canWrite && !q && folder && !phone && (
               <button type="button" className="fd-tile fd-new" onClick={() => setFolderDialog({ parentId: scope })}>
-                <span className="fd-body"><b>+ {folder ? 'Sous-dossier' : 'Nouveau dossier'}</b><span>Nom et couleur</span></span>
+                <span className="fd-body"><b>+ Sous-dossier</b><span>Nom et couleur</span></span>
               </button>
             )}
           </div>
@@ -395,13 +420,13 @@ export function Documents() {
       {showNotes && (
         <section className="notes-section">
           <h2 className="docs-sec">{hasFolders && !folder && !q && folders.length ? 'Pas encore rangés' : pinned.length ? 'Les autres' : 'Écrits ensemble'}</h2>
-          {rest.length === 0 && !canWrite && <p className="hint">{q || type !== 'all' ? 'Aucun document ne correspond.' : 'Aucun document pour le moment.'}</p>}
+          {rest.length === 0 && (!canWrite || !!q || type !== 'all') && <p className="hint">{q || type !== 'all' ? 'Aucun document ne correspond.' : 'Aucun document pour le moment.'}</p>}
           <div className="nk-list">
             {rest.map((n) => (
               <NoteRow key={n.id} note={n} canWrite={canWrite} drag={dragItem('note', n.id)} folder={q || !folder ? folders.find((f) => f.id === tree.where(n)) : undefined} onOpen={() => setNote(n.id)} onPin={() => void togglePin(n)}
                 onMove={hasFolders ? () => askMove('note', n.id, n.title, tree.where(n)) : undefined} />
             ))}
-            {canWrite && (
+            {canWrite && rest.length === 0 && !q && type === 'all' && (
               <button className="nk-row nk-add" onClick={() => setCreating(true)}>
                 <span className="invite-plus"><Icon name="plus" size={18} /></span>
                 <b>Nouveau document</b>
@@ -812,16 +837,16 @@ function Viewer({ doc, list, canWrite, onNavigate, onClose, onRename, onRemove, 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input, textarea')) return
-      if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowLeft' && prev) onNavigate(prev.id)
       if (e.key === 'ArrowRight' && next) onNavigate(next.id)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [prev, next, onClose, onNavigate])
+  }, [prev, next, onNavigate])
+  const dialog = useDialog<HTMLDivElement>(onClose)
 
   return createPortal(
-    <div className="viewer-back" role="dialog" aria-modal="true" aria-label={doc.name}>
+    <div ref={dialog} className="viewer-back" role="dialog" aria-modal="true" aria-label={doc.name}>
       <header className="viewer-top">
         <span className={`viewer-kind kind-${kind}`}>{ext(doc.name)}</span>
         <div className="viewer-title">

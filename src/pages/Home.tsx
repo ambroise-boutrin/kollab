@@ -1,13 +1,10 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AvatarGroup } from '../components/Avatar'
 import { LinksCard } from '../components/LinksCard'
-import { MembersStack } from '../components/Layout'
-import { NotificationBell } from '../components/Notifications'
 import { openInvite } from './Group'
 import { openShareClient } from '../components/ShareClientDialog'
 import { PrStatus } from '../components/PrLink'
-import { DockToggle } from '../components/Dock'
 import { Icon } from '../components/Icon'
 import { ActivityDialog, ActivityList, useActivity } from '../components/ActivityFeed'
 import { usePhone } from '../components/Modal'
@@ -17,19 +14,17 @@ import { DueBadge, TaskPrChip, daysUntil } from '../components/TaskExtras'
 import { askNewTask } from '../lib/newTask'
 import { useAdvance } from '../lib/useAdvance'
 
-const DOT: Record<string, string> = { todo: '#A3A9BA', doing: '#2F6FD0', review: '#D98A1C', done: '#2E7D4F' }
+const DOT: Record<string, string> = { todo: '#A3A9BA', doing: 'var(--doing)', review: 'var(--review)', done: 'var(--ok)' }
 import { useStore, useWorkspace } from '../lib/store'
 import { KINDS, STATUSES, type Task, type TaskStatus } from '../lib/types'
 
 const NEXT: Record<TaskStatus, TaskStatus | null> = { todo: 'doing', doing: 'review', review: 'done', done: null }
-const NEXT_LABEL: Record<TaskStatus, string> = { todo: 'Commencer', doing: 'En revue', review: 'Terminer', done: '' }
+const NEXT_LABEL: Record<TaskStatus, string> = { todo: 'Commencer', doing: 'Envoyer en revue', review: 'Terminer', done: '' }
 
 
-/** Tuile du haut : sur téléphone elle ouvre ce qu'elle compte, sur ordinateur elle informe. */
+/** Tuile du haut : elle ouvre ce qu'elle compte. */
 function Tile({ to, className = '', color, children }: { to: string; className?: string; color: string; children: ReactNode }) {
-  const phone = usePhone()
-  const props = { className: `strip-tile ${className}`.trim(), style: { ['--tile' as string]: color } as CSSProperties }
-  return phone ? <Link to={to} {...props}>{children}</Link> : <div {...props}>{children}</div>
+  return <Link to={to} className={`strip-tile ${className}`.trim()} style={{ ['--tile' as string]: color } as CSSProperties}>{children}</Link>
 }
 
 /** Accueil du projet, d'après la maquette : en-tête, tableau du sprint, PR à relire, liens. */
@@ -37,7 +32,6 @@ export function Home() {
   const ws = useWorkspace()
   const { user, online } = useStore()
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
   const [layout, setLayout] = useHomeLayout(ws.group.id)
   const [editing, setEditing] = useState(false)
   const me = ws.members.find((m) => m.id === user?.id) ?? ws.members[0]
@@ -48,8 +42,6 @@ export function Home() {
   const pct = progress.pct
   const open = ws.tasks.filter((t) => t.status !== 'done').length
 
-  const q = query.trim().toLowerCase()
-  const shown = useMemo(() => (q ? ws.tasks.filter((t) => t.title.toLowerCase().includes(q)) : sprintTasks), [ws.tasks, sprintTasks, q])
   const toReview = ws.tasks.filter((t) => t.status === 'review')
   const mine = ws.tasks
     .filter((t) => me && t.assigneeIds.includes(me.id) && t.status !== 'done')
@@ -77,7 +69,7 @@ export function Home() {
         <section className="card home-day">
           <div className="row-between">
             <h2>Ma journée</h2>
-            <Link to="/tableau" className="mini-more">Tout voir</Link>
+            <Link to="/tableau?moi=1" className="mini-more">Tout voir</Link>
           </div>
           {mine.length > 0 && !ws.tasks.some((t) => t.prUrl) && (
             <Link to={`/tableau?tache=${mine[0].id}`} className="day-flow">
@@ -114,7 +106,7 @@ export function Home() {
         <section className={`card home-due${late.length ? ' has-late' : ''}`}>
           {late.length > 0 && (
             <>
-              <div className="row-between"><h2 className="due-late-title">En retard · {late.length}</h2></div>
+              <div className="row-between"><h2 className="due-late-title">En retard · {late.length}</h2><Link to="/tableau?retard=1" className="mini-more">Tout voir</Link></div>
               <ul className="due-list">
                 {late.slice(0, 5).map((t) => (
                   <li key={t.id}>
@@ -148,7 +140,7 @@ export function Home() {
           </div>
           <div className="mini-board">
             {STATUSES.map((s) => {
-              const list = shown.filter((t) => t.status === s.id).sort((a, b) => a.position - b.position)
+              const list = sprintTasks.filter((t) => t.status === s.id).sort((a, b) => a.position - b.position)
               return (
                 <div key={s.id} className="mini-col">
                   <div className="mini-col-head">{s.label} · {list.length}</div>
@@ -165,7 +157,7 @@ export function Home() {
                       </Link>
                     )
                   })}
-                  {list.length > 4 && <Link to="/tableau" className="mini-more">+{list.length - 4} autres</Link>}
+                  {list.length > 4 && <Link to={`/tableau?statut=${s.id}`} className="mini-more">+{list.length - 4} autre{list.length > 5 ? 's' : ''}</Link>}
                 </div>
               )
             })}
@@ -198,7 +190,7 @@ export function Home() {
                     <Link className="btn small" style={{ alignSelf: 'flex-start' }} to={`/revues?pr=${t.prUrl.split('/').pop()}`}>Relire</Link>
                   </>
                 ) : (
-                  <Link className="btn soft small pr-link" style={{ alignSelf: 'flex-start' }} to="/tableau">Lier une PR</Link>
+                  <Link className="btn soft small pr-link" style={{ alignSelf: 'flex-start' }} to={`/tableau?tache=${t.id}`}>Lier une PR</Link>
                 )}
               </div>
             )
@@ -216,13 +208,6 @@ export function Home() {
           <p className="muted">{ws.group.name} · {open} tâche{open > 1 ? 's' : ''} ouverte{open > 1 ? 's' : ''} · {pct} % des points {progress.scope}</p>
         </div>
         <div className="home-tools">
-          <label className="search">
-            <span className="sr-only">Rechercher une tâche</span>
-            <input type="search" placeholder="Rechercher une tâche" value={query} onChange={(e) => setQuery(e.target.value)} />
-          </label>
-          <MembersStack />
-          <NotificationBell />
-          <DockToggle />
           <button className="icon-btn hide-phone" aria-label="Organiser l'accueil" title="Organiser l'accueil" aria-pressed={editing} onClick={() => setEditing(!editing)}><Icon name="layout" size={20} /></button>
           {me?.role === 'admin' && <button className="btn client-btn" onClick={openShareClient}>Partager<span className="hide-phone"> avec un client</span></button>}
           <button className="btn" onClick={openInvite}>Inviter<span className="hide-phone"> des membres</span></button>
@@ -234,8 +219,8 @@ export function Home() {
           <b>{mine.length}</b><span>pour toi</span>
         </Tile>
         <Tile to="/tableau?statut=review" color="#D98A1C">
-          {/* Le tableau du téléphone montre le sprint : la tuile compte la même chose. */}
-          <b>{phone ? sprintTasks.filter((t) => t.status === 'review').length : toReview.length}</b><span>en revue</span>
+          {/* Le tableau montre le sprint : la tuile compte la même chose. */}
+          <b>{sprintTasks.filter((t) => t.status === 'review').length}</b><span>en revue</span>
         </Tile>
         <Tile to="/sprints" className="sprint" color="var(--ok)">
           <b>{pct} %</b><span>{progress.scope}</span>

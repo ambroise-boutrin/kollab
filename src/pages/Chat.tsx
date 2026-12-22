@@ -443,6 +443,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
         onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) } }}>
         {dragging && <div className="drop-hint" aria-hidden="true"><Icon name="upload" size={28} /><strong>Dépose pour joindre à #{channel?.name}</strong></div>}
         <header className="thread-head">
+          {!docked && <h1 className="sr-only">Chat</h1>}
           <h2 className="hide-phone"># {channel?.name}</h2>
           {!docked && <span className="chan-logo show-phone-flex" aria-hidden="true"><LogoMark size={28} /></span>}
           {!docked && (
@@ -569,10 +570,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
                     <b>#</b>{c.name}
                   </button>
                   {isAdmin && (
-                    <>
-                      <button className="chan-act" aria-label={`Renommer #${c.name}`} onClick={() => { setPickChan(false); setChannelDialog({ mode: 'rename', channel: c }) }}><Icon name="edit" size={18} /></button>
-                      {channels.length > 1 && <button className="chan-act danger" aria-label={`Supprimer #${c.name}`} onClick={() => { setPickChan(false); setChannelDialog({ mode: 'delete', channel: c }) }}><Icon name="trash" size={18} /></button>}
-                    </>
+                      <button className="chan-act" aria-label={`Modifier #${c.name}`} onClick={() => { setPickChan(false); setChannelDialog({ mode: 'rename', channel: c }) }}><Icon name="edit" size={18} /></button>
                   )}
                 </div>
               ))}
@@ -648,6 +646,7 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
       {channelDialog?.mode === 'rename' && channelDialog.channel && (
         <PromptDialog title={`Renommer #${channelDialog.channel.name}`} confirm="Enregistrer" onClose={() => setChannelDialog(null)}
           fields={[{ name: 'name', label: 'Nom du salon', prefix: '#', initial: channelDialog.channel.name, maxLength: 40, required: true }]}
+          extra={phone && channels.length > 1 && <button type="button" className="prompt-danger" onClick={() => setChannelDialog({ mode: 'delete', channel: channelDialog.channel })}>Supprimer le salon</button>}
           onSubmit={async (v) => {
             const n = v.name.trim().replace(/^#/, '')
             if (!n) return 'Donne un nom au salon'
