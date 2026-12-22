@@ -171,7 +171,6 @@
   :root.in-app .qr-send:disabled { opacity: .45; }
   :root.in-app .notif-reply { display: block; min-height: 44px; margin: -6px 0 0 36px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent); cursor: pointer; }
   :root.in-app .notif-answered { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -6px 0 0 50px; font-size: 15px; color: var(--muted); }
-  :root.in-app .tc-item.found .tc-bubble { animation: found-ring 2.4s ease both; }
 
   /* ---------- Fiche tâche : façon Réglages ---------- */
   :root.in-app .pt-screen { background: var(--pbg); font-family: var(--pfont); }
@@ -293,4 +292,3 @@
   :root.in-app .composer textarea { min-height: 44px; }
   :root.in-app .composer-ref, :root.in-app .composer .btn.small { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 5px; background-clip: content-box; }
 }
-@keyframes found-ring { 0%, 60% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }

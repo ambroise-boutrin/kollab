@@ -6,9 +6,11 @@ self.addEventListener('push', (event) => {
   } catch {
     d = { body: event.data ? event.data.text() : '' }
   }
+  // « [#Titre](tache:…) » devient « #Titre », même coupé au milieu (comme plainText dans src/lib/mention.ts).
+  const body = String(d.body || '').replace(/\[(#[^\]]*)\]\([^)]*\)?/g, '$1').replace(/\[(#[^\]]*)$/, '$1')
   event.waitUntil(
     self.registration.showNotification(d.title || 'Kollab', {
-      body: d.body || '',
+      body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       tag: d.tag || d.id || undefined,

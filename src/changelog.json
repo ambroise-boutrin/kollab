@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.6.32",
+    "date": "2026-12-22",
+    "title": "Quatre corrections sur ordinateur",
+    "items": [
+      "« Terminer » depuis l'accueil te le dit et s'annule",
+      "Une notification ouvre le message lui-même, surligné",
+      "Une tâche citée s'affiche en clair dans les notifications",
+      "Une tâche commentée s'ouvre en haut, plus au milieu"
+    ]
+  },
+  {
     "version": "0.6.31",
     "date": "2026-12-22",
     "title": "Moins de gestes sur téléphone",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar, AvatarGroup } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { CallButtons } from '../components/Call'
@@ -233,17 +233,20 @@ export function Chat({ docked = false }: { docked?: boolean } = {}) {
   }, [lastId])
 
   // Message ouvert depuis la recherche ou une notification : on le montre et on le surligne un instant.
-  const wantedMsg = docked ? null : params.get('message') ?? (channelId === wanted ? findMention(messages, params.get('mention'))?.id ?? null : null)
-  const [found, setFound] = useState<string | null>(null)
+  const wantedMsg = docked ? null : params.get('message') ?? findMention(messages.filter((m) => m.channelId === wanted), params.get('mention'))?.id ?? null
+  // Rouvrir la même notification ne change pas l'adresse, seulement la visite : on y retourne quand même.
+  const { key: visit } = useLocation()
+  const [shown, setShown] = useState<{ id: string; visit: string } | null>(null)
+  const found = shown?.visit === visit ? shown.id : null
   const hasWanted = !!wantedMsg && messages.some((m) => m.id === wantedMsg)
   useEffect(() => {
     if (!hasWanted || !wantedMsg) return
     const t = setTimeout(() => {
       document.getElementById(`msg-${wantedMsg}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      setFound(wantedMsg)
+      setShown({ id: wantedMsg, visit })
     }, 600)
     return () => clearTimeout(t)
-  }, [hasWanted, wantedMsg])
+  }, [hasWanted, wantedMsg, visit])
 
   // Adresses des pièces jointes affichées (valables une heure).
   const missing = messages.flatMap((m) => m.attachments ?? []).map((a) => a.path).filter((p) => !(p in urls))

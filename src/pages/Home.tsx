@@ -35,7 +35,7 @@ function Tile({ to, className = '', color, children }: { to: string; className?:
 /** Accueil du projet, d'après la maquette : en-tête, tableau du sprint, PR à relire, liens. */
 export function Home() {
   const ws = useWorkspace()
-  const { user, saveTask, online } = useStore()
+  const { user, online } = useStore()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [layout, setLayout] = useHomeLayout(ws.group.id)
@@ -64,13 +64,7 @@ export function Home() {
   const activity = useActivity(12)
   const [history, setHistory] = useState(false)
   const phone = usePhone()
-  const phoneAdvance = useAdvance()
-
-  function advance(t: Task) {
-    if (phone) return phoneAdvance(t)
-    const next = NEXT[t.status]
-    if (next) void saveTask({ ...t, status: next })
-  }
+  const advance = useAdvance()
 
   function newTask() {
     if (phone) return askNewTask()
@@ -109,7 +103,7 @@ export function Home() {
                     {t.prUrl ? <TaskPrChip task={t} /> : <Link to={`/tableau?tache=${t.id}`} className="day-link">Lier une branche</Link>}
                     {STATUSES.find((s) => s.id === t.status)?.label}{t.points != null ? ` · ${t.points} pts` : ''}
                   </span>
-                  {!(phone && me?.role === 'guest') && <button className={`btn soft small next-${NEXT[t.status]}`} onClick={() => advance(t)}>{NEXT_LABEL[t.status]}</button>}
+                  {me?.role !== 'guest' && <button className={`btn soft small next-${NEXT[t.status]}`} onClick={() => advance(t)}>{NEXT_LABEL[t.status]}</button>}
                 </li>
               ))}
             </ul>

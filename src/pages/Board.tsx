@@ -100,6 +100,7 @@ function BoardColumns() {
   const setOpenId = (id: string | null) =>
     setParams((p) => {
       const next = new URLSearchParams(p)
+      next.delete('mention')
       if (id) next.set('tache', id)
       else next.delete('tache')
       return next
@@ -196,7 +197,7 @@ function BoardColumns() {
         <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>{dragged && <TaskCard task={dragged} overlay />}</DragOverlay>
       </DndContext>
 
-      {open && <TaskDrawer task={open} onClose={() => setOpenId(null)} />}
+      {open && <TaskDrawer key={open.id} task={open} onClose={() => setOpenId(null)} />}
       {fresh && <TaskDrawer task={fresh} isNew onClose={() => setFresh(null)} />}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </div>

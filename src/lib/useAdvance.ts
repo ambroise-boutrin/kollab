@@ -7,7 +7,7 @@ const NEXT: Record<TaskStatus, TaskStatus | null> = { todo: 'doing', doing: 'rev
 const SAID: Record<TaskStatus, string> = { todo: 'est à faire', doing: 'est en cours', review: 'est en revue', done: 'est terminée' }
 
 /**
- * Téléphone : fait avancer une tâche d'une étape, le dit, et laisse le temps d'annuler.
+ * Fait avancer une tâche d'une étape, le dit, et laisse le temps d'annuler.
  * `discord` : annonce aussi une tâche terminée sur Discord, comme le tableau l'a toujours fait.
  */
 export function useAdvance({ discord = false }: { discord?: boolean } = {}) {

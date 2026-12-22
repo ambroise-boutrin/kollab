@@ -638,6 +638,15 @@ export type { Cell }
 
 /** Traductions anglaises de l'historique des versions (src/changelog.json reste en français). */
 export const CHANGELOG_EN: Record<string, { title: string; items: string[] }> = {
+  '0.6.32': {
+    title: 'Four fixes on desktop',
+    items: [
+      '“Finish” from Home tells you, and can be undone',
+      'A notification opens the message itself, highlighted',
+      'A linked task reads as plain text in notifications',
+      'A task with comments opens at the top, not halfway down',
+    ],
+  },
   '0.6.31': {
     title: 'Fewer taps on phone',
     items: [

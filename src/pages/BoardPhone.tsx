@@ -244,7 +244,7 @@ export function BoardPhone() {
         )}
       </div>
 
-      {open && <TaskDrawer task={open} onClose={() => setOpenId(null)} />}
+      {open && <TaskDrawer key={open.id} task={open} onClose={() => setOpenId(null)} />}
       {importing && <ImportDialog onClose={() => edit((p) => p.delete('importer'))} />}
     </div>
   )
