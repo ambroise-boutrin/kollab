@@ -131,7 +131,7 @@ mkdirSync(join(dist, 'app'), { recursive: true })
 writeFileSync(join(dist, 'app/index.html'), noindex(base, 'Kollab'))
 writeFileSync(join(dist, '404.html'), noindex(base, 'Page introuvable · Kollab'))
 // Cloudflare Pages : avec un 404.html, il faut dire que toutes les adresses de l'outil ouvrent /app.
-writeFileSync(join(dist, '_redirects'), '/app/* /app/ 200\n')
+writeFileSync(join(dist, '_redirects'), '/app/* /app/ 200\n/c/* /app/ 200\n')
 
 for (const [path, meta] of Object.entries(seo.pages)) {
   const html = render(path, meta, await prerender(path))
